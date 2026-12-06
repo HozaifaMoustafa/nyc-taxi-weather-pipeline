@@ -2,6 +2,20 @@
 
 One entry per week: date, what was built, decisions made.
 
+## Week 1: Bash (2026-12-06)
+**Built:** `scripts/download.sh [YEAR] [MONTH]` downloads the zone CSV and one month of yellow trips into `data/raw/` (defaults to 2026-09, the latest published month).
+
+**How it stays safe:** `set -euo pipefail`; skips existing files; downloads to `data/.tmp/` and renames only after the HTTP status is 200 and the content passes a check (Parquet `PAR1` markers at both ends, CSV `LocationID` header); a `trap` deletes the temp file on any exit.
+
+**Verified:** run 1 downloaded 2 files (65 MB trips + 12 KB zones, exit 0). Rerun skipped both, checksums and mtimes identical. Unpublished month (2026-10) fails cleanly with exit 1; bad month (`13`, `abc`) is rejected; `9` and `09` both work.
+
+**Decisions / findings:**
+- TLC files are ~60-67 MB per month, not 50 MB.
+- A month that is not published yet returns **HTTP 403** (not 404) from CloudFront; the script treats 403 and 404 as "not published".
+- Latest published month on 2026-12-06 is **2026-09** (Jun-Sep return 200, Oct returns 403).
+- Bug found by testing: the first version created an empty `month=10/` folder when a download failed. Fixed by staging in `data/.tmp/` and creating the partition folder only just before the final `mv`.
+- `shellcheck` is not installed (optional, `sudo apt install shellcheck`); not required for the done-when check.
+
 ## Week 2: Git/GitHub (2026-12-06)
 **Built:** git repo on `main`, `.gitignore` (data, env files, venv, credentials), `.env.example`, README stub, this log, empty layout folders (`.gitkeep`).
 
