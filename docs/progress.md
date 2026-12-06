@@ -16,6 +16,9 @@ One entry per week: date, what was built, decisions made.
 - Bug found by testing: the first version created an empty `month=10/` folder when a download failed. Fixed by staging in `data/.tmp/` and creating the partition folder only just before the final `mv`.
 - `shellcheck` is not installed (optional, `sudo apt install shellcheck`); not required for the done-when check.
 
+## Study notes (2026-12-07)
+Added `docs/weeks-1-2-summary.pdf`: what was built in Weeks 1-2, the new concepts (idempotency, atomic writes, exit codes, partitioning, PR flow), commands worth remembering, findings, how to reuse them, and a prioritised reading guide (MIT Missing Semester shell pages, crontab.guru, GitHub Hello World, plus optional practice).
+
 ## Week 2: Git/GitHub (2026-12-06)
 **Built:** git repo on `main`, `.gitignore` (data, env files, venv, credentials), `.env.example`, README stub, this log, empty layout folders (`.gitkeep`).
 
