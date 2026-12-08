@@ -31,3 +31,19 @@ Added `docs/weeks-1-2-summary.pdf`: what was built in Weeks 1-2, the new concept
 - **Log format:** `UTC-ISO-timestamp | LEVEL | component | message`, to stderr.
 - **Time zone:** TLC timestamps are NYC local time; request weather with `timezone=America/New_York`.
 - **Branching:** `main` stays working; one `feat/weekNN-*` branch + PR per week; conventional commits.
+
+## Week 3: Python profiling (2026-12-08)
+**Built (by hand):** `src/profile_trips.py --year --month` (row count; type, nulls, min and max per column; seeded 10k-row sample into `data/sample/`), `requirements.txt` (`pyarrow==26.0.1`), uv venv on Python 3.12.
+
+**Verified:** 2026-09 has 3,876,044 rows and 21 columns. The sample fingerprint is identical across reruns. `--month 13` exits 2; a month that is not downloaded exits 1.
+
+**Data-quality findings (input for Weeks 7 and 12):**
+- Pickup and dropoff times range from 2009-01-01 to 2026-10-07 in the September file.
+- `trip_distance` max is 232,644.8 miles.
+- Money columns go negative (`fare_amount` -1800.0 to 9999.7).
+- `passenger_count`, `RatecodeID`, `store_and_fwd_flag`, `congestion_surcharge` and `Airport_fee` each have 1,190,413 nulls; not yet checked whether they are the same rows.
+
+**Decisions:**
+- Raw files are never edited; cleaning happens in code (Week 7).
+- Branches are per person: `hozaifa/main` plus `hozaifa/weekNN-*` (replaces `feat/weekNN-*`).
+- `src/common/` and `config/settings.toml` are deferred until a second Python script needs them (Week 6).
