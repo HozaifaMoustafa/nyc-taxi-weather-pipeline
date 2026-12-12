@@ -47,3 +47,16 @@ Added `docs/weeks-1-2-summary.pdf`: what was built in Weeks 1-2, the new concept
 - Raw files are never edited; cleaning happens in code (Week 7).
 - Branches are per person: `hozaifa/main` plus `hozaifa/weekNN-*` (replaces `feat/weekNN-*`).
 - `src/common/` and `config/settings.toml` are deferred until a second Python script needs them (Week 6).
+
+## Week 4: Docker (2026-12-12, in progress)
+**Built (by hand):** `docker-compose.yml` with Postgres 18 and pgAdmin 9.19.0, each with a named volume (`pgdata`, `pgadmin_data`); ports bound to `127.0.0.1` (Postgres 5432, pgAdmin 8000); Postgres healthcheck; pgAdmin waits for it. Passwords live in `.env` (gitignored); `.env.example` has placeholders.
+
+**Verified:** persistence test passed (table and row survived `docker compose down` then `up -d`). pgAdmin registered the server with host `postgres`.
+
+**Decisions / findings:**
+- Postgres 18 images keep data under `/var/lib/postgresql` (the volume mounts there, not at `.../data`).
+- pgAdmin host port is 8000 (the plan said 8080); host `postgres` is the service name, not `localhost`.
+- Postgres and pgAdmin read their passwords only on first start (empty volume). Changing `.env` later needs `docker compose down -v` (this deletes the data).
+- Still to do: Dockerfile + `.dockerignore` for the scripts, then the "done when" check.
+
+**Idea for Weeks 13-14 (no paid tools):** try an S3-compatible object store locally in place of paid cloud storage. MinIO was the candidate, but its community edition is archived (see below), so compare alternatives before choosing. Databricks is not free either. Decide at Week 13.
