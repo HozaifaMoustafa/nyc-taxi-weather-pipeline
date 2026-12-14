@@ -47,3 +47,20 @@ Added `docs/weeks-1-2-summary.pdf`: what was built in Weeks 1-2, the new concept
 - Raw files are never edited; cleaning happens in code (Week 7).
 - Branches are per person: `hozaifa/main` plus `hozaifa/weekNN-*` (replaces `feat/weekNN-*`).
 - `src/common/` and `config/settings.toml` are deferred until a second Python script needs them (Week 6).
+
+## Week 4: Docker (2026-12-12 to 2026-12-14)
+**Built (by hand):** `docker-compose.yml` with Postgres 18 and pgAdmin 9.19.0, each with a named volume (`pgdata`, `pgadmin_data`); ports bound to `127.0.0.1` (Postgres 5432, pgAdmin 8000); Postgres healthcheck; pgAdmin waits for it. Passwords live in `.env` (gitignored); `.env.example` has placeholders.
+
+**Also built:** `Dockerfile` (python:3.12-slim, curl, pinned requirements installed before the code so the layer is cached, `src/` and `scripts/` copied in) and `.dockerignore` (`.git`, `.venv`, `.env*`, `data/`).
+
+**Verified:** persistence test passed (table and row survived `docker compose down` then `up -d`). pgAdmin registered the server with host `postgres`. The `taxi-scripts` image runs `profile_trips.py` against the bind-mounted `data/` and reproduces the Week 3 sample byte for byte (sha256 `81c297ef...`).
+
+**Decisions / findings:**
+- Postgres 18 images keep data under `/var/lib/postgresql` (the volume mounts there, not at `.../data`).
+- pgAdmin host port is 8000 (the plan said 8080); host `postgres` is the service name, not `localhost`.
+- Postgres and pgAdmin read their passwords only on first start (empty volume). Changing `.env` later needs `docker compose down -v` (this deletes the data).
+- Data is bind-mounted into the container (`-v "$PWD/data:/app/data"`), never baked into the image; `--user "$(id -u):$(id -g)"` keeps written files owned by the host user.
+- File must be named `Dockerfile` (case-sensitive on Linux).
+- Docker here has no `buildx`, so the legacy builder prints a deprecation warning; works for now, installing `docker-buildx` is a system-wide change to decide later.
+
+**Idea for Weeks 13-14 (no paid tools):** try an S3-compatible object store locally in place of paid cloud storage. MinIO was the candidate, but its community edition is archived (see below), so compare alternatives before choosing. Databricks is not free either. Decide at Week 13.
