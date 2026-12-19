@@ -1,0 +1,15 @@
+# Non-secret project settings. Secrets live in .env (see .env.example).
+# Read by src/common/config.py; CLI flags override these values.
+
+[data]
+dir = "data"                 # relative to the repo root; DATA_DIR env var overrides
+
+[month]
+# Default month for scripts when --year/--month are not given.
+# TLC publishes about 2 months late: 2026-09 was the latest on 2026-12-06.
+year = 2026
+month = 9
+
+[profile]
+sample_size = 10000          # rows in the reproducible sample
+seed = 42                    # same seed + same file = same sample, every run

@@ -1,0 +1,17 @@
+# Tool settings only. Dependencies are pinned in requirements*.txt (installed with uv).
+[project]
+name = "nyc-taxi-weather-pipeline"
+version = "0.1.0"
+requires-python = ">=3.12,<3.13"
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+src = ["src"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]   # pycodestyle, pyflakes, isort, bugbear, pyupgrade
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]                  # so tests can `import profile_trips`
+testpaths = ["tests"]
