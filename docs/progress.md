@@ -64,3 +64,22 @@ Added `docs/weeks-1-2-summary.pdf`: what was built in Weeks 1-2, the new concept
 - Docker here has no `buildx`, so the legacy builder prints a deprecation warning; works for now, installing `docker-buildx` is a system-wide change to decide later.
 
 **Idea for Weeks 13-14 (no paid tools):** try an S3-compatible object store locally in place of paid cloud storage. MinIO was the candidate, but its community edition is archived (see below), so compare alternatives before choosing. Databricks is not free either. Decide at Week 13.
+
+## Week 5: SQL & PostgreSQL (2026-12-22)
+**Built:** `sql/schema.sql` (schema `raw`, tables `zones` and `trips`, one index), `src/load_raw.py --year --month` (streams the zone CSV and one month of Parquet into Postgres with `COPY`), `sql/analysis.sql` (10 queries: joins, CTEs, `FILTER`, `CASE`, `RANK`, `LAG`, moving average, median).
+
+**Verified:** 265 zones and 3,876,044 trips loaded, equal to the Parquet row count; a second run gives the same counts. All 10 queries run without errors. A crash simulated in the middle of a load leaves the old data in place. A month that is not downloaded exits 1. Tested on Postgres 16 outside Docker; still to run on the Week 4 Postgres 18 container.
+
+**Findings (September 2026):**
+- Week 3 question answered: the 1,190,413 nulls are the same rows in all five columns, and they are exactly the `payment_type = 0` (flex fare) trips. The Week 12 test should allow nulls only there.
+- 3,667,015 trips (94.6%) pass the basic filters in `good_trips`.
+- Manhattan has 87% of pickups. The busiest zone is Upper East Side South; JFK is third.
+- Demand peaks at 20:00 and is lowest at 04:00. Average speed falls to 9.5 mph at 15:00, against 21.1 mph at 05:00.
+- Card trips tip 22% of the fare. Cash shows 0 because TLC does not record cash tips, so tip analysis must use card trips only.
+
+**Decisions / findings:**
+- Raw tables mirror the source: no cleaning, no foreign keys. Cleaning is Week 7.
+- The load is one transaction (`TRUNCATE` + `COPY`), so the tables hold one month at a time. Several months side by side is Week 7.
+- The loader stops if the Parquet columns change, instead of loading values into the wrong place.
+- The index on `pickup_at` makes a one-day query about 3x faster (about 180 ms to 60 ms) and costs 82 MB. For the whole month Postgres ignores it and scans the table, because it needs nearly every row anyway.
+- `requirements.txt` gained `psycopg`, so the `taxi-scripts` image must be rebuilt.
