@@ -1,0 +1,40 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Tests that catch real bugs: study notes, Week 8 | Hozaifa Moustafa</title>
+<link rel="stylesheet" href="../design/style.css"><body>
+<div class="p n" data-sky="1"><img src="../design/mark-night-transparent.svg" style="width:33mm;margin:0 0 7mm -4mm;display:block" alt="Hozaifa Moustafa mark">
+<h1>Tests that<br>catch real<br>bugs.</h1><p style="font-size:13.5pt;line-height:1.45;margin:6mm 0 0;color:var(--muted);max-width:86mm">Week 8 of building a data pipeline for New York taxi trips and weather.</p>
+<svg class="path" data-built="8" viewBox="0 0 980 560" style="width:98mm;display:block;margin-top:0"></svg>
+<div class="ft"><span style="color:var(--star);font-weight:600;font-size:10pt">Hozaifa Moustafa</span><span>hozaifamoustafa.vercel.app</span></div></div>
+
+<div class="p"><h2>What a test is</h2><p>A test is code that runs my code and compares the result with what I expect. If they differ, it fails.</p>
+<h3>Why bother?</h3><p>In Week 6 the weather came back one hour off, and nothing complained. Only comparing it with UTC showed the problem. A test makes that kind of check every time, without being asked.</p>
+<h3>Regression test</h3><p>A test written because of a bug, so the bug can’t come back quietly. This one guards the clock:</p>
+<pre>requests = fake_api(answer)
+run(...)
+assert requests[0].url
+    .params[<i>"timezone"</i>] == <i>"GMT"</i></pre><p class="s last">“Run the script, then check that it asked for UTC.”</p></div>
+
+<div class="p"><h2>Fakes and real things</h2><h3 style="margin-top:0">Mock</h3><p>A stand-in, like a crash-test dummy. My fake weather API can fail on command: too busy, too slow, or an hour missing. The real one won’t do that when I ask.</p>
+<h3>Fixture</h3><p>The table is set before each test and cleared after it. Here, that is an empty database that is never the real one.</p>
+<h3>Unit or integration?</h3><table><tr><td>Unit</td><td>One part alone: the weather script with a fake API</td></tr><tr><td>Integration</td><td>Parts together: the loader with a real Postgres</td></tr></table>
+<p class="last">The loader gets a real database because most of its work is SQL. A fake one would only prove that the fake works.</p></div>
+
+<div class="p"><h2>What happens on every push</h2><p>This is called CI, continuous integration.</p>
+<svg class="flow" viewBox="0 0 980 870" font-family="Inter" fill="#13162e"><path d="M70 70V750" stroke="#13162e" stroke-width="7" fill="none"/><g id="fs"></g></svg>
+<p class="last" style="margin-top:2mm">The whole run took 27 seconds.</p></div>
+
+<div class="p"><h2>Who tests the tests?</h2><p>A test that never fails proves nothing. So I put 8 bugs into the code, one at a time.</p>
+<table style="font-size:10.5pt"><tr><th>The bug</th><th>Caught?</th></tr><tr><td style="font-weight:400;white-space:normal">Ask for New York time again</td><td>Yes</td></tr><tr><td style="font-weight:400;white-space:normal">Retry errors that can’t recover</td><td>Yes</td></tr><tr><td style="font-weight:400;white-space:normal">Accept a month with a missing hour</td><td>Yes</td></tr><tr><td style="font-weight:400;white-space:normal">Read local time as UTC</td><td>Yes</td></tr><tr><td style="font-weight:400;white-space:normal">Let in a trip from the next month</td><td>Yes</td></tr><tr><td style="font-weight:400;white-space:normal">Keep refunds as normal trips</td><td>Yes</td></tr><tr><td style="font-weight:400;white-space:normal">Load a month without emptying it</td><td>Yes</td></tr><tr><td style="font-weight:400;white-space:normal">Save half of a crashed load</td><td>Yes</td></tr></table>
+<div class="k"><p>Green tests check the <b>code</b>, not the <b>data</b>. If tomorrow’s taxi file is full of nonsense, they stay green. Data checks come in Week 12.</p></div></div>
+
+<div class="p n" data-sky="2"><h2>Ten questions to test myself</h2><p class="lead">In my own words, without looking back.</p>
+<h3 style="margin-top:12mm">Do I remember it?</h3><ol class="q1"><li><span>1</span>What does an automatic test do?</li><li><span>2</span>What is a mock, and why use one for the weather API?</li><li><span>3</span>What is the difference between a unit test and an integration test?</li><li><span>4</span>What happens on GitHub after a push?</li></ol></div>
+
+<div class="p n" data-sky="3"><h3>Can I use it?</h3><ol><li><span>5</span>A user reports a bug. What should be written before fixing it, and why?</li><li><span>6</span>A test passes alone but fails when all tests run together. What could be the reason?</li><li><span>7</span>Why do the tests use a separate database?</li><li><span>8</span>CI is red, but “it works on my laptop”. Name two possible reasons.</li></ol>
+<h3 style="margin-top:7mm">Can I defend it?</h3><ol><li><span>9</span>All tests are green. Can I be sure the numbers are right?</li><li><span>10</span>A teammate says tests slow the team down. What is a fair answer?</li></ol></div>
+
+<div class="p n" data-sky="4"><img src="../design/mark-night-transparent.svg" style="width:33mm;margin:62mm 0 6mm -4mm;display:block" alt=""><div><h2>Next: designing a star schema.</h2><p style="color:var(--muted)" class="last">The code and weekly notes are public:<br><a style="color:var(--feS);text-decoration:none" href="https://github.com/HozaifaMoustafa/nyc-taxi-weather-pipeline/tree/hozaifa/main">github.com/HozaifaMoustafa/<br>nyc-taxi-weather-pipeline</a></p></div></div>
+<script src="../design/pages.js"></script>
+<script>
+const F=[[70,'Push','I send my change to GitHub'],[240,'A clean computer','Nothing left over from my laptop'],[410,'Ruff reads the code','Finds mistakes without running it'],[580,'26 tests run','With a real Postgres beside them'],[750,'Green or red','Red means: don’t merge yet']];
+document.getElementById('fs').innerHTML=F.map(([y,a,b],i)=>`<circle cx="70" cy="${y}" r="${i==4?25:21}" fill="${i==4?'#2f62b8':'#13162e'}"/><text x="125" y="${y+4}" font-family="Fraunces" font-weight="600" font-size="50">${a}</text><text x="125" y="${y+55}" font-size="37" fill="#4b4d6b">${b}</text>`).join('');
+</script></body></html>
