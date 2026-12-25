@@ -1,0 +1,38 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>One row, one ride: study notes, Week 9 | Hozaifa Moustafa</title>
+<link rel="stylesheet" href="../design/style.css"><body>
+<div class="p n" data-sky="1"><img src="../design/mark-night-transparent.svg" style="width:33mm;margin:0 0 7mm -4mm;display:block" alt="Hozaifa Moustafa mark">
+<h1>One row,<br>one ride.</h1><p style="font-size:13.5pt;line-height:1.45;margin:6mm 0 0;color:var(--muted);max-width:86mm">Week 9 of building a data pipeline for New York taxi trips and weather.</p>
+<svg class="path" data-built="9" viewBox="0 0 980 560" style="width:98mm;display:block;margin-top:0"></svg>
+<div class="ft"><span style="color:var(--star);font-weight:600;font-size:10pt">Hozaifa Moustafa</span><span>hozaifamoustafa.vercel.app</span></div></div>
+
+<div class="p"><h2>Facts and dimensions</h2><p>Dashboards need tables that are easy to ask questions of. The most common shape is a star.</p>
+<h3>Fact table</h3><p>What happened, in numbers that can be added up: fare, tip, distance. Millions of rows.</p>
+<h3>Dimension</h3><p>The words around the numbers: which zone, which day, what weather. Few rows.</p>
+<h3>Like a receipt</h3><p>The amounts are the facts. The shop, the date and the way I paid are the dimensions.</p>
+<div class="k"><p>“Average <b>tip</b> by <b>borough</b> on <b>rainy</b> days” is one fact and two dimensions.</p></div></div>
+
+<div class="p"><h2>The star</h2><p>One fact table in the middle, one join to each dimension.</p>
+<svg class="flow" viewBox="0 0 980 1010" font-family="Inter"><g stroke="#13162e" stroke-width="6"><path d="M490 505L225 170M490 505L755 170M490 505L225 840M470 505L735 840M510 505L775 840"/></g><g id="st"></g></svg>
+<p class="s last" style="margin-top:3mm">Zone has two lines: one for the pickup, one for the dropoff. The same table plays both roles.</p></div>
+
+<div class="p"><h2>Three decisions</h2><h3 style="margin-top:0">Grain: what is one row?</h3><p>Decide this first, in one sentence. Mine is: <b>one row is one taxi ride.</b> Every other choice follows from it.</p>
+<h3>Key: how do I recognise a row?</h3><p>The source gives trips no id, so I make one from the ride’s own details: vendor, times, zones, distance, fare and total. This is called a surrogate key.</p>
+<h3>Change: what if a zone is renamed?</h3><table><tr><td>Type 1</td><td>Overwrite the old name. Simple, but the past is lost.</td></tr><tr><td>Type 2</td><td>Keep the old row and add a new one. The past stays true.</td></tr></table><p class="last">I chose type 1 for zones, because only the current name matters here.</p></div>
+
+<div class="p"><h2>The data disagreed</h2><p>“One row is one ride” sounds obvious. So I checked it.</p>
+<div class="big" style="grid-template-columns:1fr"><div style="border-color:var(--fe)"><strong style="color:var(--fe)">194,489</strong>rides were recorded twice in two months</div></div>
+<table style="font-size:10.5pt"><tr><th></th><th>First row</th><th>Second row</th></tr><tr><td>Pickup</td><td>00:01:45</td><td>00:01:45</td></tr><tr><td>Dropoff</td><td>00:17:51</td><td>00:17:51</td></tr><tr><td>Fare</td><td>$15.71</td><td>$15.71</td></tr><tr><td>Paid by</td><td><b>Flex fare</b></td><td><b>Card</b></td></tr><tr><td>Total</td><td><b>$22.94</b></td><td><b>$20.46</b></td></tr></table>
+<p>Looking for exact copies found nothing, because the two rows are not exactly equal.</p><p class="last">I now keep one row per ride. The rain effect moved from 10.6% to <b>10.1%</b>. I found no official note about this, so it is my reading of the data.</p></div>
+
+<div class="p n" data-sky="2"><h2>Ten questions to test myself</h2><p class="lead">In my own words, without looking back.</p>
+<h3 style="margin-top:12mm">Do I remember it?</h3><ol class="q1"><li><span>1</span>What is the difference between a fact and a dimension?</li><li><span>2</span>What does “grain” mean?</li><li><span>3</span>Why does a trip need a surrogate key?</li><li><span>4</span>What is the difference between SCD type 1 and type 2?</li></ol></div>
+
+<div class="p n" data-sky="3"><h3>Can I use it?</h3><ol><li><span>5</span>“Total fares by borough on weekends.” Which tables are joined?</li><li><span>6</span>A shop sells many products on one receipt. What could the grain be? Name two options.</li><li><span>7</span>A customer moves to another city. Type 1 or type 2, if I report sales by city? Why?</li><li><span>8</span>Why not store the tip percentage in the fact table?</li></ol>
+<h3 style="margin-top:7mm">Can I defend it?</h3><ol><li><span>9</span>Why did a search for exact duplicates miss the double rides?</li><li><span>10</span>A teammate says: “One big table is simpler than a star.” When are they right?</li></ol></div>
+
+<div class="p n" data-sky="4"><img src="../design/mark-night-transparent.svg" style="width:33mm;margin:62mm 0 6mm -4mm;display:block" alt=""><div><h2>Next: building it with dbt.</h2><p style="color:var(--muted)" class="last">The code and weekly notes are public:<br><a style="color:var(--feS);text-decoration:none" href="https://github.com/HozaifaMoustafa/nyc-taxi-weather-pipeline/tree/hozaifa/main">github.com/HozaifaMoustafa/<br>nyc-taxi-weather-pipeline</a></p></div></div>
+<script src="../design/pages.js"></script>
+<script>
+const N=[[225,150,'Date','day, weekend, holiday'],[755,150,'Weather hour','rain, temperature, wind'],[225,840,'Payment type','card, cash, flex fare'],[755,840,'Zone','name, borough'],[490,495,'Trips','fare, tip, distance']];
+document.getElementById('st').innerHTML=N.map(([x,y,a,b],i)=>`<rect x="${x-205}" y="${y-85}" width="410" height="170" rx="16" fill="${i==4?'#2f62b8':'#13162e'}"/><text x="${x}" y="${y-4}" text-anchor="middle" font-family="Fraunces" font-weight="600" font-size="50" fill="#f4efe2">${a}</text><text x="${x}" y="${y+46}" text-anchor="middle" font-size="33" fill="${i==4?'#f4efe2':'#a3a5c6'}">${b}</text>`).join('');
+</script></body></html>

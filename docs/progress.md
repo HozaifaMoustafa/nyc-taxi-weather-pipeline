@@ -120,3 +120,24 @@ Study notes for each week are in `docs/notes/`.
 - Without Postgres those tests are skipped on a laptop but fail in CI, so a skipped test cannot look like a passed one.
 - The main test month is November 2026, because 1 am happens twice.
 - `profile_trips.py` has no tests: it only prints a report.
+
+## Week 9: Dimensional modeling (2026-12-25)
+**Built:** the star schema design: `docs/star-schema.dbml` (source), `docs/star-schema.png` (ERD) and `docs/star-schema.md` (decisions). One fact table, four dimensions; the grain is one taxi ride.
+
+**Problem found and fixed: rides recorded twice.** 194,489 clean trips in August and September (2.8%) had a twin: one row as flex fare (`payment_type = 0`), one as a normal meter trip, equal in vendor, times, zones, distance and fare. This is inferred from the data; no TLC note about it was found. `sql/clean_trips.sql` now keeps only the flex fare row, with two new tests (28 in total).
+
+**Corrected results (these replace the Week 5 and Week 7 numbers):**
+| | Before | Now |
+|---|---:|---:|
+| Clean trips, August | 3,163,148 | 3,078,418 |
+| Clean trips, September | 3,667,015 | 3,557,256 |
+| Rain effect, same month, weekday and hour | +10.6% | +10.1% |
+| Rain effect, August / September | 19% / 5% | 18% / 5% |
+| Rain effect, plain average | -2.9% | -3.4% |
+| Card tips, share of fare, September | 22.1% | 23.1% |
+
+The main findings hold: demand peaks at 20:00, and Manhattan has 87% of pickups. JFK is now the second busiest zone.
+
+**Verified:** the September and August counts were confirmed by a separate PyArrow calculation. Vendor, times, zones, distance and fare identify every clean trip except one pair, which differs in the total, so the total is part of `trip_key`. Every trip has a zone at both ends.
+
+**Also fixed:** `load.py` had lost its `ANALYZE` step in Week 7, so queries right after a load could be very slow.
