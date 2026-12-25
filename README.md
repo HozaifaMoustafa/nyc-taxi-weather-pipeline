@@ -19,11 +19,23 @@ scripts/download.sh 2026 08    # a specific month: YEAR MONTH
 ```
 Files land in `data/raw/` (gitignored), partitioned like `data/raw/yellow/year=2026/month=09/`. Safe to rerun: existing files are skipped.
 
+Load that month into Postgres and run the analysis queries (copy `.env.example` to `.env` first):
+```bash
+docker compose up -d postgres
+uv venv --python 3.12 .venv && uv pip install --python .venv -r requirements.txt
+set -a; source .env; set +a
+.venv/bin/python src/load_raw.py --year 2026 --month 9
+docker compose exec -T postgres psql -U taxi -d taxi < sql/analysis.sql
+```
+
 ## Status
 | Week | Topic | Status |
 |---|---|---|
-| 1 | Bash: layout + download script | in review |
-| 2 | Git/GitHub | in progress |
-| 3-20 | see `docs/progress.md` | planned |
+| 1 | Bash: layout + download script | done |
+| 2 | Git/GitHub | done |
+| 3 | Python: profile a month of trips | done |
+| 4 | Docker: Postgres + pgAdmin | done |
+| 5 | SQL: load Postgres, 10 analysis queries | in review |
+| 6-20 | see `docs/progress.md` | planned |
 
 Progress log and design decisions: [`docs/progress.md`](docs/progress.md)
