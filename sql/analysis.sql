@@ -1,17 +1,11 @@
--- Week 5: 10 analysis queries on raw.trips and raw.zones.
+-- Week 5: 10 analysis queries on one month of trips.
 -- Run: docker compose exec -T postgres psql -U taxi -d taxi < sql/analysis.sql
 
--- Queries 3-10 read this view: September 2026 trips without the obvious bad rows.
--- TEMP means it disappears when the session ends. Week 7 builds a real clean layer.
+-- Load September 2026 first: python src/load.py --year 2026 --month 9
+
+-- Queries 3-10 read this view: the clean September trips.
 CREATE TEMP VIEW good_trips AS
-SELECT *
-FROM raw.trips
-WHERE pickup_at >= '2026-09-01'
-  AND pickup_at <  '2026-10-01'      -- half-open range: keeps all of 30 September
-  AND dropoff_at > pickup_at
-  AND trip_distance > 0
-  AND trip_distance < 100
-  AND fare_amount > 0;
+SELECT * FROM clean.trips WHERE source_month = '2026-09-01';
 
 \echo '1. How many rows are suspicious?  (count with FILTER)'
 SELECT count(*)                                                 AS trips,
@@ -20,7 +14,8 @@ SELECT count(*)                                                 AS trips,
        count(*) FILTER (WHERE fare_amount < 0)                  AS negative_fare,
        count(*) FILTER (WHERE trip_distance = 0)                AS zero_distance,
        (SELECT count(*) FROM good_trips)                        AS good_trips
-FROM raw.trips;
+FROM raw.trips
+WHERE source_month = '2026-09-01';
 
 \echo '2. Which payment types have the null passenger counts?  (GROUP BY)'
 SELECT payment_type,
@@ -32,6 +27,7 @@ SELECT payment_type,
                           AND congestion_surcharge IS NULL
                           AND airport_fee IS NULL)     AS all_five_null
 FROM raw.trips
+WHERE source_month = '2026-09-01'
 GROUP BY payment_type
 ORDER BY payment_type;
 

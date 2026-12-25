@@ -19,19 +19,17 @@ scripts/download.sh 2026 08    # a specific month: YEAR MONTH
 ```
 Files land in `data/raw/` (gitignored), partitioned like `data/raw/yellow/year=2026/month=09/`. Safe to rerun: existing files are skipped.
 
-Load that month into Postgres and run the analysis queries (copy `.env.example` to `.env` first):
+Download the weather for the same month, load both into Postgres and run the queries (copy `.env.example` to `.env` first):
 ```bash
-docker compose up -d postgres
+docker compose up -d --wait postgres
 uv venv --python 3.12 .venv && uv pip install --python .venv -r requirements.txt
 set -a; source .env; set +a
-.venv/bin/python src/load_raw.py --year 2026 --month 9
-docker compose exec -T postgres psql -U taxi -d taxi < sql/analysis.sql
-```
-
-Download the hourly weather for the same month:
-```bash
 .venv/bin/python src/extract_weather.py --year 2026 --month 9
+.venv/bin/python src/load.py --year 2026 --month 9        # files -> raw -> clean, safe to rerun
+docker compose exec -T postgres psql -U taxi -d taxi < sql/analysis.sql
+docker compose exec -T postgres psql -U taxi -d taxi < sql/weather_vs_trips.sql
 ```
+If your database still has the Week 5 tables, run `DROP SCHEMA raw CASCADE;` once before `load.py`.
 
 ## Status
 | Week | Topic | Status |
@@ -42,7 +40,8 @@ Download the hourly weather for the same month:
 | 4 | Docker: Postgres + pgAdmin | done |
 | 5 | SQL: load Postgres, 10 analysis queries | in review |
 | 6 | APIs: hourly weather from Open-Meteo | in review |
-| 7-20 | see `docs/progress.md` | planned |
+| 7 | Loading: raw and clean layers, safe reruns | in review |
+| 8-20 | see `docs/progress.md` | planned |
 
 Study notes per week: [`docs/notes/`](docs/notes/)
 
