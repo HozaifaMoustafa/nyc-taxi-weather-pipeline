@@ -1,7 +1,7 @@
 # Week 5 notes: SQL & PostgreSQL
 
 **What was done:** loaded 265 zones and 3,876,044 trips (September 2026) into Postgres, then answered 10 questions with SQL.
-**Files:** `sql/schema.sql`, `src/load_raw.py`, `sql/analysis.sql`
+**Files:** `sql/schema.sql`, `src/load.py` (called `load_raw.py` in Week 5), `sql/analysis.sql`
 
 ## The ideas
 - **Raw layer.** The first tables copy the source exactly, bad rows included. If a cleaning rule turns out wrong, the original is still there.
@@ -13,9 +13,9 @@
 - **Index.** Like the index of a book. It made a one-day query about 3x faster, but Postgres ignores it for the whole month because it needs nearly every page anyway.
 
 ## Three pieces of code to understand
-1. `load_trips` in `src/load_raw.py`: reads the file in batches, so memory stays small.
+1. `load_raw_trips` in `src/load.py`: reads the file in batches, so memory stays small.
 2. Query 6: the rank is calculated in one step and filtered in the next, because `WHERE` runs before window functions.
-3. `pickup_at >= '2026-09-01' AND pickup_at < '2026-10-01'`: this keeps all of 30 September. `BETWEEN '2026-09-01' AND '2026-09-30'` would lose almost all of that day.
+3. `pickup_at >= '2026-09-01' AND pickup_at < '2026-10-01'`: this keeps all of 30 September (the same idea is now in `sql/clean_trips.sql`). `BETWEEN '2026-09-01' AND '2026-09-30'` would lose almost all of that day.
 
 ## Check yourself
 1. Why keep rows with negative fares in the raw table?

@@ -96,3 +96,16 @@ Added `docs/weeks-1-2-summary.pdf`: what was built in Weeks 1-2, the new concept
 - `config/settings.toml` is still not needed: the script has only a few constants.
 
 Study notes for each week are in `docs/notes/`.
+
+## Week 7: Data loading (2026-12-25)
+**Built:** `src/load.py --year --month` (replaces `load_raw.py`) loads trips and weather into `raw`, then into `clean` with fixed types. Trips tables are partitioned by month; weather is upserted by hour. `sql/weather_vs_trips.sql` is the first answer to the project question.
+
+**Verified on the Week 4 Postgres 18 container:** August (3,336,716 raw, 3,163,148 clean trips, 744 weather hours) and September (3,876,044 raw, 3,667,015 clean, 720 hours) side by side. Reloading September leaves every clean row identical (same fingerprint) and August untouched. A crash simulated mid-load changes nothing. Every trip finds its weather hour. The 10 Week 5 queries also run on Postgres 18.
+
+**Decisions / findings:**
+- Trips: replace the month's partition, because TLC gives no id. Weather: `ON CONFLICT` on the hour.
+- Clean drops trips outside the month, with zero or negative duration, distance or fare, or 100 miles and more. Refunds are therefore not in clean.
+- Join on UTC hours, not local ones: in November 1 am happens twice and would double-count trips.
+- **Rain (at least 0.5 mm in the hour):** 10.6% more trips than dry hours of the same month, weekday and hour; the plain average wrongly says 2.9% fewer. Preliminary: two months, 160 rainy hours, 19% in August but 5% in September. The card tip rate is the same (20.7%).
+- Tables made by the Week 5 script must be dropped once (`DROP SCHEMA raw CASCADE;`), because `raw.trips` is now partitioned.
+- Every week's study notes also become a phone-sized PDF in one design: see `docs/notes/pdf/README.md`.
