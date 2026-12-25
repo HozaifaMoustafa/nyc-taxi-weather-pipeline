@@ -1,5 +1,7 @@
 # nyc-taxi-weather-pipeline
 
+[![CI](https://github.com/HozaifaMoustafa/nyc-taxi-weather-pipeline/actions/workflows/ci.yml/badge.svg?branch=hozaifa/main)](https://github.com/HozaifaMoustafa/nyc-taxi-weather-pipeline/actions/workflows/ci.yml)
+
 **Business question:** how does weather (rain, temperature, wind) change NYC taxi demand, trip length, fares and tips across zones and hours?
 
 A data-engineering capstone built week by week over a 23-week roadmap.
@@ -31,6 +33,12 @@ docker compose exec -T postgres psql -U taxi -d taxi < sql/weather_vs_trips.sql
 ```
 If your database still has the Week 5 tables, run `DROP SCHEMA raw CASCADE;` once before `load.py`.
 
+Run the checks that GitHub runs (Postgres must be up for the database tests):
+```bash
+uv pip install --python .venv -r requirements-dev.txt
+.venv/bin/ruff check . && .venv/bin/pytest
+```
+
 ## Status
 | Week | Topic | Status |
 |---|---|---|
@@ -38,11 +46,12 @@ If your database still has the Week 5 tables, run `DROP SCHEMA raw CASCADE;` onc
 | 2 | Git/GitHub | done |
 | 3 | Python: profile a month of trips | done |
 | 4 | Docker: Postgres + pgAdmin | done |
-| 5 | SQL: load Postgres, 10 analysis queries | in review |
-| 6 | APIs: hourly weather from Open-Meteo | in review |
-| 7 | Loading: raw and clean layers, safe reruns | in review |
-| 8-20 | see `docs/progress.md` | planned |
+| 5 | SQL: load Postgres, 10 analysis queries | done |
+| 6 | APIs: hourly weather from Open-Meteo | done |
+| 7 | Loading: raw and clean layers, safe reruns | done |
+| 8 | Testing and CI | in review |
+| 9-20 | see `docs/progress.md` | planned |
 
-Study notes per week: [`docs/notes/`](docs/notes/) ([PDF, Weeks 1-7](docs/notes/pdf/weeks-1-7.pdf))
+Study notes per week: [`docs/notes/`](docs/notes/) (PDF: [Weeks 1-7](docs/notes/pdf/weeks-1-7.pdf), [Week 8](docs/notes/pdf/week-08.pdf))
 
 Progress log and design decisions: [`docs/progress.md`](docs/progress.md)

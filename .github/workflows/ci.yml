@@ -1,0 +1,39 @@
+# Runs on every push: lint first, then all tests with a real Postgres.
+name: CI
+
+on: push
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: taxi
+          POSTGRES_PASSWORD: ci_only  # a throwaway database, deleted after each run
+          POSTGRES_DB: taxi
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U taxi"
+          --health-interval 2s
+          --health-retries 20
+
+    env:
+      POSTGRES_USER: taxi
+      POSTGRES_PASSWORD: ci_only
+      POSTGRES_DB: taxi
+
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+      - run: uv venv --python 3.12 .venv
+      - run: uv pip install --python .venv -r requirements-dev.txt
+      - run: .venv/bin/ruff check .
+      - run: .venv/bin/pytest -v

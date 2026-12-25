@@ -28,7 +28,8 @@ def main():
     command = [chrome, "--headless", "--no-pdf-header-footer", "--virtual-time-budget=5000"]
     if hasattr(os, "geteuid") and os.geteuid() == 0:
         command.append("--no-sandbox")  # Chrome refuses to run as root without it
-    subprocess.run([*command, f"--print-to-pdf={out}", page.as_uri()], check=True, capture_output=True, timeout=60)
+    command += [f"--print-to-pdf={out}", page.as_uri()]
+    subprocess.run(command, check=True, capture_output=True, timeout=60)
     print(out)
 
 
