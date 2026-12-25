@@ -150,15 +150,17 @@ def main():
         if raw != parquet.metadata.num_rows:
             raise RuntimeError(f"loaded {raw} trips, file has {parquet.metadata.num_rows}")
 
+        # Fresh statistics before every step that reads the new rows. Without them Postgres
+        # guesses, and cleaning one month took minutes instead of seconds.
+        cur.execute(f"ANALYZE raw.trips_{month:%Y_%m}")
+        cur.execute("SET LOCAL work_mem = '256MB'")  # room to compare rides in memory
+
         empty_partition(cur, "clean.trips", month)
         cur.execute(Path("sql/clean_trips.sql").read_text(), {"month": month})
         cur.execute(Path("sql/clean_weather.sql").read_text(), {"month": month})
         hours = cur.rowcount
         clean = count(cur, "clean.trips", month)
-
-        # Fresh statistics: without them the query planner guesses and can pick a very slow plan.
-        for table in ("raw.trips", "clean.trips"):
-            cur.execute(f"ANALYZE {table}_{month:%Y_%m}")
+        cur.execute(f"ANALYZE clean.trips_{month:%Y_%m}")
         cur.execute("ANALYZE clean.weather_hourly")
 
     log.info("loaded %s: raw trips=%d clean trips=%d weather hours=%d", f"{month:%Y-%m}", raw, clean, hours)

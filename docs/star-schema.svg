@@ -13,7 +13,7 @@
 <circle cx="1140" cy="715.0" r="7" fill="#2f62b8"/>
 <path d="M600 395.0H548.0V715.0H460" fill="none" stroke="#2f62b8" stroke-width="3"/>
 <circle cx="460" cy="715.0" r="7" fill="#2f62b8"/>
-<rect x="600" y="150" width="400" height="612" rx="10" fill="#fffdf7" stroke="#2f62b8" stroke-width="3"/>
+<rect x="600" y="150" width="400" height="680" rx="10" fill="#fffdf7" stroke="#2f62b8" stroke-width="3"/>
 <path d="M600 198V160a10 10 0 0 1 10-10h380a10 10 0 0 1 10 10v38z" fill="#2f62b8"/>
 <text x="618" y="183" fill="#f4efe2" font-weight="700" font-size="23">fact_trips</text>
 <text x="618" y="232" fill="#13162e" font-weight="700">trip_key (key)</text>
@@ -48,6 +48,10 @@
 <text x="982" y="708" fill="#4b4d6b" text-anchor="end" font-size="17">numeric</text>
 <text x="618" y="742" fill="#13162e" font-weight="400">total_amount</text>
 <text x="982" y="742" fill="#4b4d6b" text-anchor="end" font-size="17">numeric</text>
+<text x="618" y="776" fill="#13162e" font-weight="400">source_month</text>
+<text x="982" y="776" fill="#4b4d6b" text-anchor="end" font-size="17">date</text>
+<text x="618" y="810" fill="#13162e" font-weight="400">built_at</text>
+<text x="982" y="810" fill="#4b4d6b" text-anchor="end" font-size="17">timestamptz</text>
 <rect x="60" y="150" width="400" height="306" rx="10" fill="#fffdf7" stroke="#13162e" stroke-width="3"/>
 <path d="M60 198V160a10 10 0 0 1 10-10h380a10 10 0 0 1 10 10v38z" fill="#13162e"/>
 <text x="78" y="183" fill="#f4efe2" font-weight="700" font-size="23">dim_date</text>

@@ -141,3 +141,19 @@ The main findings hold: demand peaks at 20:00, and Manhattan has 87% of pickups.
 **Verified:** the September and August counts were confirmed by a separate PyArrow calculation. Vendor, times, zones, distance and fare identify every clean trip except one pair, which differs in the total, so the total is part of `trip_key`. Every trip has a zone at both ends.
 
 **Also fixed:** `load.py` had lost its `ANALYZE` step in Week 7, so queries right after a load could be very slow.
+
+## Week 10: dbt (2026-12-25)
+**Built:** the dbt project in `dbt/`: 4 staging views, the star schema (`fact_trips` incremental, 4 dimensions), `mart_hourly_demand_weather`, 2 seeds (payment types, US holidays 2025-2026) and 16 data tests. `dbt docs generate` makes the docs site.
+
+**Verified on August and September (6,635,674 trips):** `dbt build` passes 28 of 28 steps in about 70 seconds. With nothing new, the fact table takes 1 second instead of 39. After reloading September only that month is rebuilt. The rain effect calculated from the mart is 10.1%, equal to Week 9. `tests/test_dbt.py` checks first build, no change, new month and corrected month on tiny data; 29 tests in total.
+
+**Decisions:**
+- dbt Core 1.12, not 2: version 2 does not officially support Postgres yet. Look again in Week 15 with BigQuery.
+- Cleaning stays in `src/load.py`; staging models only rename.
+- `fact_trips` replaces whole months (`delete+insert` on `source_month`) when `raw.weather.loaded_at` is newer than `built_at`. Load and dbt must run one after the other, not at the same time; Airflow will do that in Week 11.
+- The mart keeps hours with 0 trips and stores sums, so averages can be combined correctly.
+- A new year needs its holidays in `dbt/seeds/us_holidays.csv`; the date test fails if it is forgotten.
+
+**Problems found and fixed:**
+- The second dbt run failed although the first passed: a `ref` inside `is_incremental()` needs a `depends_on` hint.
+- `load.py` ran `ANALYZE` too late, so removing double rides could take many minutes. It now runs right after the raw load (under 1 minute per month).

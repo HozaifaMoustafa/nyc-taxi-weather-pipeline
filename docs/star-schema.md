@@ -2,7 +2,7 @@
 
 ![Star schema](star-schema.png)
 
-Source: [`star-schema.dbml`](star-schema.dbml) (paste it into dbdiagram.io). Redraw with `python docs/draw_star_schema.py`. dbt builds the tables in Week 10.
+Source: [`star-schema.dbml`](star-schema.dbml) (paste it into dbdiagram.io). Redraw with `python docs/draw_star_schema.py`. dbt builds the tables: see [`dbt/models/marts`](../dbt/models/marts).
 
 **Grain:** one row in `fact_trips` is one taxi ride.
 
@@ -19,4 +19,4 @@ Source: [`star-schema.dbml`](star-schema.dbml) (paste it into dbdiagram.io). Red
 | `vendor_id` stays in the fact table | A dimension with one column is not worth a join |
 | No tips percentage in the fact table | Ratios do not add up. Store tip and fare, divide after summing |
 
-**Mart (Week 10):** `mart_hourly_demand_weather`, one row per pickup zone and hour.
+**Mart:** `mart_hourly_demand_weather`, one row per pickup zone and hour, including hours with 0 trips.

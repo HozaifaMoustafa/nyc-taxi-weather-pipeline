@@ -1,0 +1,11 @@
+# The tables dbt reads but does not build. src/load.py fills them.
+sources:
+  - name: raw
+    tables:
+      - name: zones
+      - name: weather
+        description: One row per loaded month. loaded_at tells dbt which months are new.
+  - name: clean
+    tables:
+      - name: trips
+      - name: weather_hourly

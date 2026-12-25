@@ -1,0 +1,45 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>From queries to a real warehouse: study notes, Week 10 | Hozaifa Moustafa</title>
+<link rel="stylesheet" href="../design/style.css"><body>
+<div class="p n" data-sky="1"><img src="../design/mark-night-transparent.svg" style="width:33mm;margin:0 0 7mm -4mm;display:block" alt="Hozaifa Moustafa mark">
+<h1>The star<br>is built.</h1><p style="font-size:13.5pt;line-height:1.45;margin:6mm 0 0;color:var(--muted);max-width:86mm">Week 10 of building a data pipeline for New York taxi trips and weather.</p>
+<svg class="path" data-built="10" viewBox="0 0 980 560" style="width:98mm;display:block;margin-top:0"></svg>
+<div class="ft"><span style="color:var(--star);font-weight:600;font-size:10pt">Hozaifa Moustafa</span><span>hozaifamoustafa.vercel.app</span></div></div>
+
+<div class="p"><h2>What dbt does</h2><p>I write a <code>SELECT</code>. dbt turns it into a table, in the right order, and tests it.</p>
+<h3>Like a recipe book</h3><p>Each file is one recipe. If a recipe needs a sauce, it says so, and dbt makes the sauce first.</p>
+<pre>select ...
+from <i>{{ ref('fact_trips') }}</i></pre><p class="s">“I need fact_trips. Build it before me.”</p>
+<h3>Three kinds of ingredient</h3><table><tr><td>Source</td><td>A table that already exists</td></tr><tr><td>Seed</td><td>A small list kept with the code, such as holidays</td></tr><tr><td>Model</td><td>A table or view that dbt builds</td></tr></table></div>
+
+<div class="p"><h2>From source to dashboard</h2><p>Each layer has one job, so a problem is easy to find.</p>
+<svg class="flow" viewBox="0 0 980 900" font-family="Inter" fill="#13162e"><path d="M70 70V780" stroke="#13162e" stroke-width="7" fill="none"/><g id="fs"></g></svg>
+<div class="k" style="margin-top:0"><p>One command, <b>dbt build</b>, makes everything and runs <b>16 tests</b> on 6.6 million trips.</p></div></div>
+
+<div class="p"><h2>Three ways to store a model</h2><table><tr><td>View</td><td>A saved question. It is answered fresh each time.</td></tr><tr><td>Table</td><td>The answer, stored. Rebuilt in full on every run.</td></tr><tr><td>Incremental</td><td>The answer, stored. Only the new part is rebuilt.</td></tr></table>
+<h3>Why it matters</h3><div class="big"><div><strong>39 s</strong>Build every trip</div><div><strong>1 s</strong>Nothing new to build</div></div>
+<p>dbt compares two times for each month: when it was loaded, and when it was last built. If the load is newer, that whole month is replaced.</p>
+<p class="last">So when a trip disappears from the source, it disappears from the star schema too.</p></div>
+
+<div class="p"><h2>The bug on the second run</h2><p>The first build passed everything: 28 out of 28. The second one crashed.</p>
+<p>The incremental part is skipped on a first build, because everything is new. So the first run never touched the broken line.</p>
+<div class="k"><p style="font:600 15pt/1.35 Fraunces">A pipeline that works once is a demo. Test the second run.</p></div>
+<h3>What the test does now</h3><ol style="counter-reset:a"><li style="margin-bottom:2.5mm"><span style="color:var(--fe)">1</span>Build November</li><li style="margin-bottom:2.5mm"><span style="color:var(--fe)">2</span>Build again: nothing may change</li><li style="margin-bottom:2.5mm"><span style="color:var(--fe)">3</span>Add October: November stays as it is</li><li style="margin-bottom:0"><span style="color:var(--fe)">4</span>Correct November: the removed trip is gone</li></ol></div>
+
+<div class="p"><h2>Keep the zeros</h2><p>My dashboard table has one row for every zone and hour, even when nobody took a taxi.</p>
+<h3>Why?</h3><p>Imagine a zone with 10 trips in one hour and none in the next nine.</p>
+<div class="big"><div><strong>10</strong>trips an hour, if the empty hours are left out</div><div><strong>1</strong>trip an hour, which is the truth</div></div>
+<p>A missing row isn’t a zero. It is a row nobody counted.</p>
+<h3>And don’t average averages</h3><p class="last">Add up the tips, add up the fares, and divide at the end. Otherwise a quiet hour counts as much as a busy one.</p></div>
+
+<div class="p n" data-sky="2"><h2>Ten questions to test myself</h2><p class="lead">In my own words, without looking back.</p>
+<h3 style="margin-top:12mm">Do I remember it?</h3><ol class="q1"><li><span>1</span>What do I write, and what does dbt do with it?</li><li><span>2</span><div>What does <code>ref()</code> tell dbt?</div></li><li><span>3</span>What is the difference between a view, a table and an incremental model?</li><li><span>4</span>What is a seed? Give an example.</li></ol></div>
+
+<div class="p n" data-sky="3"><h3>Can I use it?</h3><ol><li><span>5</span>A 3-row table of payment names: seed, source or model? Why?</li><li><span>6</span>Last month’s file is corrected. What does the next dbt run do?</li><li><span>7</span>Why does the dashboard table keep hours with 0 trips?</li><li><span>8</span><div>A test says that <code>trip_key</code> is not unique. What do I check first?</div></li></ol>
+<h3 style="margin-top:7mm">Can I defend it?</h3><ol><li><span>9</span>Why not make every model incremental?</li><li><span>10</span>A newer dbt version exists. Why did I choose the older one here?</li></ol></div>
+
+<div class="p n" data-sky="4"><img src="../design/mark-night-transparent.svg" style="width:33mm;margin:62mm 0 6mm -4mm;display:block" alt=""><div><h2>Next: running it on a schedule with Airflow.</h2><p style="color:var(--muted)" class="last">The code and weekly notes are public:<br><a style="color:var(--feS);text-decoration:none" href="https://github.com/HozaifaMoustafa/nyc-taxi-weather-pipeline/tree/hozaifa/main">github.com/HozaifaMoustafa/<br>nyc-taxi-weather-pipeline</a></p></div></div>
+<script src="../design/pages.js"></script>
+<script>
+const F=[[70,'Loaded tables','Trips, weather and zones from my loader'],[247,'Staging','Tidy names, nothing else'],[425,'Star schema','One fact table, four dimensions'],[602,'Mart','One row per zone and hour'],[780,'Dashboard','Coming in Week 17']];
+document.getElementById('fs').innerHTML=F.map(([y,a,b],i)=>`<circle cx="70" cy="${y}" r="21" fill="${i==4?'#f4efe2':i==3?'#2f62b8':'#13162e'}" ${i==4?'stroke="#13162e" stroke-width="6"':''}/><text x="125" y="${y+4}" font-family="Fraunces" font-weight="600" font-size="50">${a}</text><text x="125" y="${y+55}" font-size="37" fill="#4b4d6b">${b}</text>`).join('');
+</script></body></html>
