@@ -1,22 +1,14 @@
 import argparse
 import logging
 import random
-import time
 from pathlib import Path
 
 import pyarrow.compute as pc
 import pyarrow.parquet as pq
 
+from common.log import setup_logging
+
 log = logging.getLogger("profile_trips")
-
-
-def setup_logging():
-    logging.Formatter.converter = time.gmtime  # timestamps in UTC
-    logging.basicConfig(
-        level=logging.INFO,
-        format="%(asctime)s | %(levelname)-5s | %(name)s | %(message)s",
-        datefmt="%Y-%m-%dT%H:%M:%SZ",
-    )
 
 
 def parse_args():
