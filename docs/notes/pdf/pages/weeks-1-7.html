@@ -1,0 +1,54 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Rain, cabs and fares: study notes, Weeks 1-7 | Hozaifa Moustafa</title>
+<link rel="stylesheet" href="../design/style.css"><body>
+<div class="p n" data-sky="1"><img src="../design/mark-night-transparent.svg" style="width:33mm;margin:0 0 7mm -4mm;display:block" alt="Hozaifa Moustafa mark">
+<h1>Rain, cabs<br>and fares.</h1><p style="font-size:13.5pt;line-height:1.45;margin:6mm 0 0;color:var(--muted);max-width:86mm">What I’m learning by building a data pipeline for New York taxi trips and weather.</p>
+<svg class="path" data-built="7" viewBox="0 0 980 560" style="width:98mm;display:block;margin-top:7mm"></svg>
+<div class="ft"><span style="color:var(--star);font-weight:600;font-size:10pt">Hozaifa Moustafa</span><span>hozaifamoustafa.vercel.app</span></div></div>
+
+<div class="p"><h2>How the data moves</h2><p>Trips and weather are collected, stored safely, and turned into answers. Each step has one job.</p>
+<svg class="flow" viewBox="0 0 980 1090" font-family="Inter" fill="#13162e"><g stroke="#13162e" stroke-width="7" stroke-linecap="round" fill="none"><path d="M70 70V970M490 70V150C490 225 70 165 70 295"/></g>
+<g id="fs"></g></svg></div>
+
+<div class="p"><h2>Weeks 1–4: the foundation</h2><table><tr><td>Bash</td><td>A download script that is safe to run again</td></tr><tr><td>Git</td><td>Every change on its own branch, reviewed before it is merged</td></tr><tr><td>Python</td><td>A profile of the data: what is there, what is missing, what looks wrong</td></tr><tr><td>Docker</td><td>A Postgres database that starts the same way on any computer</td></tr></table>
+<h3>Write, then rename</h3><p>Download to a temporary file and rename it when it is complete. Nobody ever reads half a file.</p>
+<h3>Look before you build</h3><p>September had 3.9 million trips. Some had negative fares, and one was 232,644 miles long.</p>
+<h3>Containers come and go</h3><p class="last">The database program can be replaced at any time. The data lives in its volume.</p></div>
+
+<div class="p"><h2>Week 5: asking with SQL</h2><h3 style="margin-top:0">Join</h3><p>A trip stores only a zone number. Another table knows the name. A join puts them together.</p>
+<h3>Group or window?</h3><p><code>GROUP BY</code> squeezes many rows into one. A window function keeps every row and writes something beside it, such as its rank.</p>
+<h3>Index</h3><p>Like the index of a book. Finding one day became about 3 times faster. For a whole month it doesn’t help, because almost every page has to be read.</p>
+<h3>Transaction</h3><p>All of it happens, or none of it does.</p>
+<div class="k"><p>Demand peaks at <b>8 pm</b>, and <b>87%</b> of trips start in Manhattan. Cash tips show as zero only because nobody records them.</p></div></div>
+
+<div class="p"><h2>Week 6: talking to an API</h2><p>An API is like a waiter: you send an order, and it brings back the dish with a status code.</p>
+<table><tr><th>Code</th><th>Meaning</th><th>Try again?</th></tr><tr><td>200</td><td>It worked</td><td>No need</td></tr><tr><td>400</td><td>My request is wrong</td><td>No</td></tr><tr><td>429</td><td>Too many requests</td><td>Yes, later</td></tr><tr><td>503</td><td>Their server has a problem</td><td>Yes, later</td></tr></table>
+<div class="k"><p style="font:600 15pt/1.3 Fraunces">The bug that looked fine</p><p>I asked for September in New York time. All <b>720 hours</b> came back one hour off, because the API used the winter clock. No error, and normal-looking numbers.</p><p>The fix: ask for <b>UTC</b>, the clock that never changes, and convert it afterwards.</p></div>
+<p class="last">200 means “I answered”. It doesn’t mean “the answer is right”.</p></div>
+
+<div class="p"><h2>Week 7: loading safely</h2><h3 style="margin-top:0">Raw and clean</h3><p>Raw is the original receipt. Clean is the tidy copy, and it can always be rebuilt from raw.</p>
+<h3>Safe to run twice</h3><p>The word is <b>idempotent</b>: running it again changes nothing, like pressing a lift button twice.</p>
+<table><tr><td>Trips</td><td>Have no id, so the month is emptied and filled again</td></tr><tr><td>Weather</td><td>The hour is its id, so each hour is inserted or updated</td></tr></table>
+<pre>INSERT INTO clean.weather_hourly ...
+<i>ON CONFLICT</i> (hour_utc) <i>DO UPDATE</i>
+SET temperature_c =
+    EXCLUDED.temperature_c</pre><p class="s">“If this hour is already here, replace its values.”</p>
+<h3>Partition</h3><p class="last">One table in monthly drawers. Reloading August never opens September.</p></div>
+
+<div class="p"><h2>Does rain change taxi trips?</h2><p>Rainy hours against dry hours, August and September 2026.</p>
+<div class="big"><div><strong>−2.9%</strong>Simple average of all hours</div><div><strong>+10.6%</strong>Same month, weekday and hour</div></div>
+<p>The first number is unfair. The rain fell mostly in quieter hours, so it took the blame for the time of day. Comparing like with like turned the answer around.</p>
+<div class="k"><p style="font:600 15pt/1.35 Fraunces">Before trusting an average, ask what else is different between the two groups.</p></div>
+<h3>What this doesn’t prove</h3><p class="last">It is two months and 160 rainy hours. The effect was 19% in August and 5% in September. That makes it a clue. A full year of data comes later in the project.</p></div>
+
+<div class="p n" data-sky="2"><h2>Ten questions to test myself</h2><p class="lead">In my own words, without looking back.</p><h3 style="margin-top:12mm">Do I remember it?</h3><ol class="q1">
+<li><span>1</span>Why download to a temporary file first?</li><li><span>2</span>What does “idempotent” mean? Give an example that is not a lift button.</li><li><span>3</span>What is the difference between raw and clean tables?</li><li><span>4</span>The API answers 400. Try again? And if it answers 503?</li></ol>
+</div>
+
+<div class="p n" data-sky="3"><h3>Can I use it?</h3><ol><li><span>5</span><div>Every zone needs its rank inside its borough, without losing rows. <code>GROUP BY</code> alone, or a window function?</div></li><li><span>6</span>A manager says: “Cash customers never tip.” What is the answer?</li><li><span>7</span>A corrected August file is published. What has to run, and what happens to September?</li><li><span>8</span>A new table holds customers, each with a customer number. Empty and refill, or upsert? Why?</li></ol>
+<h3 style="margin-top:7mm">Can I defend it?</h3><ol><li><span>9</span>The job finished with no errors and the row count is right. What could still be wrong, and how would I find it?</li><li><span>10</span>“Trips are higher on concert days, so concerts bring trips.” What should be checked first?</li></ol>
+</div><div class="p n" data-sky="4"><img src="../design/mark-night-transparent.svg" style="width:33mm;margin:62mm 0 6mm -4mm;display:block" alt=""><div><h2>Next: automatic tests, then a star schema.</h2><p style="color:var(--muted)" class="last">The code and weekly notes are public:<br><a style="color:var(--feS);text-decoration:none" href="https://github.com/HozaifaMoustafa/nyc-taxi-weather-pipeline">github.com/HozaifaMoustafa/<br>nyc-taxi-weather-pipeline</a></p></div></div>
+<script src="../design/pages.js"></script>
+<script>
+const F=[[70,70,'Taxi trips','A file every month'],[490,70,'Weather','An API, hour by hour'],[70,295,'Files','One folder per month'],[70,520,'Raw tables','Exactly what the source sent'],[70,745,'Clean tables','Right types, impossible rows removed'],[70,970,'Answers','Busiest zones, tips, rain']];
+document.getElementById('fs').innerHTML=F.map(([x,y,a,b],i)=>`<circle cx="${x}" cy="${y}" r="${i==5?25:21}" fill="${i==5?'#2f62b8':'#13162e'}"/><text x="${x+55}" y="${y+4}" font-family="Fraunces" font-weight="600" font-size="52">${a}</text><text x="${x+55}" y="${y+55}" font-size="37" fill="#4b4d6b">${b}</text>`).join('');
+</script></body></html>

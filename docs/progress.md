@@ -108,3 +108,4 @@ Study notes for each week are in `docs/notes/`.
 - Join on UTC hours, not local ones: in November 1 am happens twice and would double-count trips.
 - **Rain (at least 0.5 mm in the hour):** 10.6% more trips than dry hours of the same month, weekday and hour; the plain average wrongly says 2.9% fewer. Preliminary: two months, 160 rainy hours, 19% in August but 5% in September. The card tip rate is the same (20.7%).
 - Tables made by the Week 5 script must be dropped once (`DROP SCHEMA raw CASCADE;`), because `raw.trips` is now partitioned.
+- Every week's study notes also become a phone-sized PDF in one design: see `docs/notes/pdf/README.md`.

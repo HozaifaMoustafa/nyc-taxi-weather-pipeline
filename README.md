@@ -43,6 +43,6 @@ If your database still has the Week 5 tables, run `DROP SCHEMA raw CASCADE;` onc
 | 7 | Loading: raw and clean layers, safe reruns | in review |
 | 8-20 | see `docs/progress.md` | planned |
 
-Study notes per week: [`docs/notes/`](docs/notes/)
+Study notes per week: [`docs/notes/`](docs/notes/) ([PDF, Weeks 1-7](docs/notes/pdf/weeks-1-7.pdf))
 
 Progress log and design decisions: [`docs/progress.md`](docs/progress.md)
