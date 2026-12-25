@@ -28,6 +28,11 @@ set -a; source .env; set +a
 docker compose exec -T postgres psql -U taxi -d taxi < sql/analysis.sql
 ```
 
+Download the hourly weather for the same month:
+```bash
+.venv/bin/python src/extract_weather.py --year 2026 --month 9
+```
+
 ## Status
 | Week | Topic | Status |
 |---|---|---|
@@ -36,6 +41,9 @@ docker compose exec -T postgres psql -U taxi -d taxi < sql/analysis.sql
 | 3 | Python: profile a month of trips | done |
 | 4 | Docker: Postgres + pgAdmin | done |
 | 5 | SQL: load Postgres, 10 analysis queries | in review |
-| 6-20 | see `docs/progress.md` | planned |
+| 6 | APIs: hourly weather from Open-Meteo | in review |
+| 7-20 | see `docs/progress.md` | planned |
+
+Study notes per week: [`docs/notes/`](docs/notes/)
 
 Progress log and design decisions: [`docs/progress.md`](docs/progress.md)

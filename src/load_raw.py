@@ -11,12 +11,13 @@ import argparse
 import io
 import logging
 import os
-import time
 from pathlib import Path
 
 import psycopg
 import pyarrow.csv as pacsv
 import pyarrow.parquet as pq
+
+from common.log import setup_logging
 
 log = logging.getLogger("load_raw")
 
@@ -46,15 +47,6 @@ TRIP_COLUMNS = {
     "cbd_congestion_fee": "cbd_congestion_fee",
     "request_source": "request_source",
 }
-
-
-def setup_logging():
-    logging.Formatter.converter = time.gmtime  # timestamps in UTC
-    logging.basicConfig(
-        level=logging.INFO,
-        format="%(asctime)s | %(levelname)-5s | %(name)s | %(message)s",
-        datefmt="%Y-%m-%dT%H:%M:%SZ",
-    )
 
 
 def parse_args():

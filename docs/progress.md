@@ -29,7 +29,7 @@ Added `docs/weeks-1-2-summary.pdf`: what was built in Weeks 1-2, the new concept
 - **Month parameter:** `YEAR MONTH` everywhere (bash positional, Python `--year/--month`, Airflow data interval).
 - **Config:** secrets in `.env` (gitignored, template in `.env.example`); non-secret settings in `config/settings.toml` (Week 3).
 - **Log format:** `UTC-ISO-timestamp | LEVEL | component | message`, to stderr.
-- **Time zone:** TLC timestamps are NYC local time; request weather with `timezone=America/New_York`.
+- **Time zone:** TLC timestamps are NYC local time; request weather in UTC and convert to New York time (changed in Week 6; the original plan was `timezone=America/New_York`).
 - **Branching:** `main` stays working; one `feat/weekNN-*` branch + PR per week; conventional commits.
 
 ## Week 3: Python profiling (2026-12-08)
@@ -83,3 +83,16 @@ Added `docs/weeks-1-2-summary.pdf`: what was built in Weeks 1-2, the new concept
 - The loader stops if the Parquet columns change, instead of loading values into the wrong place.
 - The index on `pickup_at` makes a one-day query about 3x faster (about 180 ms to 60 ms) and costs 82 MB. For the whole month Postgres ignores it and scans the table, because it needs nearly every row anyway.
 - `requirements.txt` gained `psycopg`, so the `taxi-scripts` image must be rebuilt.
+
+## Week 6: APIs with Python (2026-12-25)
+**Built:** `src/extract_weather.py --year --month` saves one month of hourly weather from the Open-Meteo archive as raw JSON in `data/raw/weather/year=/month=/`. Uses `httpx` (timeouts) and `tenacity` (retries). `src/common/log.py` now holds the shared log setup, as planned in Week 3.
+
+**Verified:** September 2026 saved with 720 complete hours; a rerun skips it. With a fake server: 503, 429 and a timeout are retried, a constant 500 stops after 5 tries, a 400 is not retried. An unfinished month exits 1 and saves nothing. `profile_trips.py` still runs after the log change.
+
+**Decisions / findings:**
+- **Time zone bug avoided:** with `timezone=America/New_York`, the API used the winter offset (GMT-5) for September, so all 720 hours were one hour off. The script requests UTC; Week 7 converts to New York time.
+- A New York month is not always days x 24 hours: March 2026 has 743 and November 721.
+- One weather point (Central Park) stands for the whole city. Good enough for city-wide demand, weaker for single zones.
+- `config/settings.toml` is still not needed: the script has only a few constants.
+
+Study notes for each week are in `docs/notes/`.
