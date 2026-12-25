@@ -1,0 +1,56 @@
+// Star schema for NYC taxi trips and weather. Paste into https://dbdiagram.io to explore it.
+// Design only: dbt builds these tables in Week 10. The reasons are in star-schema.md.
+
+Table fact_trips {
+  trip_key text [pk, note: 'hash of the columns that identify a ride']
+  pickup_date_key int [ref: > dim_date.date_key]
+  weather_hour_key int [ref: > dim_weather_hour.weather_hour_key]
+  pickup_zone_key int [ref: > dim_zone.zone_key]
+  dropoff_zone_key int [ref: > dim_zone.zone_key]
+  payment_type_key int [ref: > dim_payment_type.payment_type_key]
+  vendor_id int
+  pickup_at timestamp
+  dropoff_at timestamp
+  passenger_count int
+  trip_distance numeric
+  duration_minutes numeric
+  fare_amount numeric
+  tip_amount numeric
+  tolls_amount numeric
+  total_amount numeric
+}
+
+Table dim_date {
+  date_key int [pk, note: '20260901']
+  full_date date
+  year int
+  month int
+  weekday_name text
+  is_weekend boolean
+  is_holiday boolean
+}
+
+Table dim_weather_hour {
+  weather_hour_key int [pk, note: 'UTC hour, 2026090104']
+  hour_utc timestamptz
+  hour_local timestamp
+  hour_of_day int
+  temperature_c numeric
+  precipitation_mm numeric
+  snowfall_cm numeric
+  wind_speed_kmh numeric
+  is_rainy boolean
+}
+
+Table dim_zone {
+  zone_key int [pk, note: 'TLC location id']
+  zone_name text
+  borough text
+  service_zone text
+}
+
+Table dim_payment_type {
+  payment_type_key int [pk, note: 'TLC payment code']
+  payment_name text
+  has_recorded_tips boolean
+}

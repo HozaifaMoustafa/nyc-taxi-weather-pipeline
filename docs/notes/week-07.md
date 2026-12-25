@@ -17,9 +17,9 @@
 Trips are in New York time and weather is in UTC. We turn the trip's hour into UTC and join on that. Joining on local time breaks in November, when 1 am happens twice: each trip in that hour would match two weather rows and be counted twice.
 
 ## What the data said
-A plain average says rain means **fewer** trips: 4,545 an hour against 4,680. But rainy hours are not spread evenly over the week. Compared with dry hours of the same month, weekday and hour, rain goes with **10.6% more** trips. The first number was mixing the effect of rain with the effect of the time.
+A plain average says rain means **fewer** trips: 4,394 an hour against 4,550. But rainy hours are not spread evenly over the week. Compared with dry hours of the same month, weekday and hour, rain goes with **10.1% more** trips. The first number was mixing the effect of rain with the effect of the time.
 
-Be careful with this result: it covers two months and 160 rainy hours. The effect was 19% in August and 5% in September, and it counts trips made, not people looking for a taxi. The card tip rate did not change (20.7% both ways). A full year (Week 16) will tell us more.
+Be careful with this result: it covers two months and 160 rainy hours. The effect was 18% in August and 5% in September, and it counts trips made, not people looking for a taxi. The card tip rate barely changed (22.4% in rain, 22.1% dry). A full year (Week 16) will tell us more. (Numbers corrected in Week 9, when rides recorded twice were removed.)
 
 ## Three pieces of code to understand
 1. `empty_partition` in `src/load.py`: replaces one month only.

@@ -116,6 +116,20 @@ def test_flex_fare_trip_without_passenger_count_is_kept(project, db, monkeypatch
     assert rows(db, "SELECT payment_type, passenger_count FROM clean.trips") == [(0, None)]
 
 
+def test_ride_recorded_twice_is_counted_once(project, db, monkeypatch):
+    """The source has some rides as flex fare and again as a meter trip. Keep the flex fare row."""
+    flex = {"payment_type": 0, "passenger_count": None, "tip_amount": 5.0}
+    write_trips(project, [flex, {"tip_amount": 0.0}])
+    run(monkeypatch)
+    assert rows(db, "SELECT payment_type, tip_amount FROM clean.trips") == [(0, 5)]
+
+
+def test_similar_ride_with_another_fare_is_kept(project, db, monkeypatch):
+    write_trips(project, [{"payment_type": 0, "passenger_count": None}, {"fare_amount": 15.0}])
+    run(monkeypatch)
+    assert rows(db, "SELECT count(*) FROM clean.trips") == [(2,)]
+
+
 def test_loading_twice_changes_nothing(project, db, monkeypatch):
     write_trips(project, [{}, {}, {"fare_amount": 30.0}])  # two equal trips: both must stay
     everything = "SELECT * FROM clean.trips ORDER BY fare_amount"

@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" font-family="Inter, Arial, sans-serif" font-size="19">
+<title>Star schema: one fact table and four dimensions</title>
+<rect width="1600" height="900" fill="#f4efe2"/>
+<text x="60" y="72" font-family="Fraunces, Georgia, serif" font-weight="600" font-size="42" fill="#13162e">One row per taxi ride</text>
+<text x="60" y="110" fill="#4b4d6b" font-size="21">fact_trips holds the numbers. The four dimensions describe them.</text>
+<path d="M600 259.0H512.0V225.0H460" fill="none" stroke="#2f62b8" stroke-width="3"/>
+<circle cx="460" cy="225.0" r="7" fill="#2f62b8"/>
+<path d="M1000 293.0H1061.0V225.0H1140" fill="none" stroke="#2f62b8" stroke-width="3"/>
+<circle cx="1140" cy="225.0" r="7" fill="#2f62b8"/>
+<path d="M1000 327.0H1070.0V715.0H1140" fill="none" stroke="#2f62b8" stroke-width="3"/>
+<circle cx="1140" cy="715.0" r="7" fill="#2f62b8"/>
+<path d="M1000 361.0H1079.0V715.0H1140" fill="none" stroke="#2f62b8" stroke-width="3"/>
+<circle cx="1140" cy="715.0" r="7" fill="#2f62b8"/>
+<path d="M600 395.0H548.0V715.0H460" fill="none" stroke="#2f62b8" stroke-width="3"/>
+<circle cx="460" cy="715.0" r="7" fill="#2f62b8"/>
+<rect x="600" y="150" width="400" height="612" rx="10" fill="#fffdf7" stroke="#2f62b8" stroke-width="3"/>
+<path d="M600 198V160a10 10 0 0 1 10-10h380a10 10 0 0 1 10 10v38z" fill="#2f62b8"/>
+<text x="618" y="183" fill="#f4efe2" font-weight="700" font-size="23">fact_trips</text>
+<text x="618" y="232" fill="#13162e" font-weight="700">trip_key (key)</text>
+<text x="982" y="232" fill="#4b4d6b" text-anchor="end" font-size="17">text</text>
+<text x="618" y="266" fill="#13162e" font-weight="700">pickup_date_key</text>
+<text x="982" y="266" fill="#4b4d6b" text-anchor="end" font-size="17">int</text>
+<text x="618" y="300" fill="#13162e" font-weight="700">weather_hour_key</text>
+<text x="982" y="300" fill="#4b4d6b" text-anchor="end" font-size="17">int</text>
+<text x="618" y="334" fill="#13162e" font-weight="700">pickup_zone_key</text>
+<text x="982" y="334" fill="#4b4d6b" text-anchor="end" font-size="17">int</text>
+<text x="618" y="368" fill="#13162e" font-weight="700">dropoff_zone_key</text>
+<text x="982" y="368" fill="#4b4d6b" text-anchor="end" font-size="17">int</text>
+<text x="618" y="402" fill="#13162e" font-weight="700">payment_type_key</text>
+<text x="982" y="402" fill="#4b4d6b" text-anchor="end" font-size="17">int</text>
+<text x="618" y="436" fill="#13162e" font-weight="400">vendor_id</text>
+<text x="982" y="436" fill="#4b4d6b" text-anchor="end" font-size="17">int</text>
+<text x="618" y="470" fill="#13162e" font-weight="400">pickup_at</text>
+<text x="982" y="470" fill="#4b4d6b" text-anchor="end" font-size="17">timestamp</text>
+<text x="618" y="504" fill="#13162e" font-weight="400">dropoff_at</text>
+<text x="982" y="504" fill="#4b4d6b" text-anchor="end" font-size="17">timestamp</text>
+<text x="618" y="538" fill="#13162e" font-weight="400">passenger_count</text>
+<text x="982" y="538" fill="#4b4d6b" text-anchor="end" font-size="17">int</text>
+<text x="618" y="572" fill="#13162e" font-weight="400">trip_distance</text>
+<text x="982" y="572" fill="#4b4d6b" text-anchor="end" font-size="17">numeric</text>
+<text x="618" y="606" fill="#13162e" font-weight="400">duration_minutes</text>
+<text x="982" y="606" fill="#4b4d6b" text-anchor="end" font-size="17">numeric</text>
+<text x="618" y="640" fill="#13162e" font-weight="400">fare_amount</text>
+<text x="982" y="640" fill="#4b4d6b" text-anchor="end" font-size="17">numeric</text>
+<text x="618" y="674" fill="#13162e" font-weight="400">tip_amount</text>
+<text x="982" y="674" fill="#4b4d6b" text-anchor="end" font-size="17">numeric</text>
+<text x="618" y="708" fill="#13162e" font-weight="400">tolls_amount</text>
+<text x="982" y="708" fill="#4b4d6b" text-anchor="end" font-size="17">numeric</text>
+<text x="618" y="742" fill="#13162e" font-weight="400">total_amount</text>
+<text x="982" y="742" fill="#4b4d6b" text-anchor="end" font-size="17">numeric</text>
+<rect x="60" y="150" width="400" height="306" rx="10" fill="#fffdf7" stroke="#13162e" stroke-width="3"/>
+<path d="M60 198V160a10 10 0 0 1 10-10h380a10 10 0 0 1 10 10v38z" fill="#13162e"/>
+<text x="78" y="183" fill="#f4efe2" font-weight="700" font-size="23">dim_date</text>
+<text x="78" y="232" fill="#13162e" font-weight="700">date_key (key)</text>
+<text x="442" y="232" fill="#4b4d6b" text-anchor="end" font-size="17">int</text>
+<text x="78" y="266" fill="#13162e" font-weight="400">full_date</text>
+<text x="442" y="266" fill="#4b4d6b" text-anchor="end" font-size="17">date</text>
+<text x="78" y="300" fill="#13162e" font-weight="400">year</text>
+<text x="442" y="300" fill="#4b4d6b" text-anchor="end" font-size="17">int</text>
+<text x="78" y="334" fill="#13162e" font-weight="400">month</text>
+<text x="442" y="334" fill="#4b4d6b" text-anchor="end" font-size="17">int</text>
+<text x="78" y="368" fill="#13162e" font-weight="400">weekday_name</text>
+<text x="442" y="368" fill="#4b4d6b" text-anchor="end" font-size="17">text</text>
+<text x="78" y="402" fill="#13162e" font-weight="400">is_weekend</text>
+<text x="442" y="402" fill="#4b4d6b" text-anchor="end" font-size="17">boolean</text>
+<text x="78" y="436" fill="#13162e" font-weight="400">is_holiday</text>
+<text x="442" y="436" fill="#4b4d6b" text-anchor="end" font-size="17">boolean</text>
+<rect x="1140" y="150" width="400" height="374" rx="10" fill="#fffdf7" stroke="#13162e" stroke-width="3"/>
+<path d="M1140 198V160a10 10 0 0 1 10-10h380a10 10 0 0 1 10 10v38z" fill="#13162e"/>
+<text x="1158" y="183" fill="#f4efe2" font-weight="700" font-size="23">dim_weather_hour</text>
+<text x="1158" y="232" fill="#13162e" font-weight="700">weather_hour_key (key)</text>
+<text x="1522" y="232" fill="#4b4d6b" text-anchor="end" font-size="17">int</text>
+<text x="1158" y="266" fill="#13162e" font-weight="400">hour_utc</text>
+<text x="1522" y="266" fill="#4b4d6b" text-anchor="end" font-size="17">timestamptz</text>
+<text x="1158" y="300" fill="#13162e" font-weight="400">hour_local</text>
+<text x="1522" y="300" fill="#4b4d6b" text-anchor="end" font-size="17">timestamp</text>
+<text x="1158" y="334" fill="#13162e" font-weight="400">hour_of_day</text>
+<text x="1522" y="334" fill="#4b4d6b" text-anchor="end" font-size="17">int</text>
+<text x="1158" y="368" fill="#13162e" font-weight="400">temperature_c</text>
+<text x="1522" y="368" fill="#4b4d6b" text-anchor="end" font-size="17">numeric</text>
+<text x="1158" y="402" fill="#13162e" font-weight="400">precipitation_mm</text>
+<text x="1522" y="402" fill="#4b4d6b" text-anchor="end" font-size="17">numeric</text>
+<text x="1158" y="436" fill="#13162e" font-weight="400">snowfall_cm</text>
+<text x="1522" y="436" fill="#4b4d6b" text-anchor="end" font-size="17">numeric</text>
+<text x="1158" y="470" fill="#13162e" font-weight="400">wind_speed_kmh</text>
+<text x="1522" y="470" fill="#4b4d6b" text-anchor="end" font-size="17">numeric</text>
+<text x="1158" y="504" fill="#13162e" font-weight="400">is_rainy</text>
+<text x="1522" y="504" fill="#4b4d6b" text-anchor="end" font-size="17">boolean</text>
+<rect x="1140" y="640" width="400" height="204" rx="10" fill="#fffdf7" stroke="#13162e" stroke-width="3"/>
+<path d="M1140 688V650a10 10 0 0 1 10-10h380a10 10 0 0 1 10 10v38z" fill="#13162e"/>
+<text x="1158" y="673" fill="#f4efe2" font-weight="700" font-size="23">dim_zone</text>
+<text x="1158" y="722" fill="#13162e" font-weight="700">zone_key (key)</text>
+<text x="1522" y="722" fill="#4b4d6b" text-anchor="end" font-size="17">int</text>
+<text x="1158" y="756" fill="#13162e" font-weight="400">zone_name</text>
+<text x="1522" y="756" fill="#4b4d6b" text-anchor="end" font-size="17">text</text>
+<text x="1158" y="790" fill="#13162e" font-weight="400">borough</text>
+<text x="1522" y="790" fill="#4b4d6b" text-anchor="end" font-size="17">text</text>
+<text x="1158" y="824" fill="#13162e" font-weight="400">service_zone</text>
+<text x="1522" y="824" fill="#4b4d6b" text-anchor="end" font-size="17">text</text>
+<rect x="60" y="640" width="400" height="170" rx="10" fill="#fffdf7" stroke="#13162e" stroke-width="3"/>
+<path d="M60 688V650a10 10 0 0 1 10-10h380a10 10 0 0 1 10 10v38z" fill="#13162e"/>
+<text x="78" y="673" fill="#f4efe2" font-weight="700" font-size="23">dim_payment_type</text>
+<text x="78" y="722" fill="#13162e" font-weight="700">payment_type_key (key)</text>
+<text x="442" y="722" fill="#4b4d6b" text-anchor="end" font-size="17">int</text>
+<text x="78" y="756" fill="#13162e" font-weight="400">payment_name</text>
+<text x="442" y="756" fill="#4b4d6b" text-anchor="end" font-size="17">text</text>
+<text x="78" y="790" fill="#13162e" font-weight="400">has_recorded_tips</text>
+<text x="442" y="790" fill="#4b4d6b" text-anchor="end" font-size="17">boolean</text>
+</svg>

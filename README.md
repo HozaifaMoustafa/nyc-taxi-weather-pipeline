@@ -49,9 +49,10 @@ uv pip install --python .venv -r requirements-dev.txt
 | 5 | SQL: load Postgres, 10 analysis queries | done |
 | 6 | APIs: hourly weather from Open-Meteo | done |
 | 7 | Loading: raw and clean layers, safe reruns | done |
-| 8 | Testing and CI | in review |
-| 9-20 | see `docs/progress.md` | planned |
+| 8 | Testing and CI | done |
+| 9 | Star schema design ([diagram](docs/star-schema.md)) | in review |
+| 10-20 | see `docs/progress.md` | planned |
 
-Study notes per week: [`docs/notes/`](docs/notes/) (PDF: [Weeks 1-7](docs/notes/pdf/weeks-1-7.pdf), [Week 8](docs/notes/pdf/week-08.pdf))
+Study notes per week: [`docs/notes/`](docs/notes/) (PDF: [Weeks 1-7](docs/notes/pdf/weeks-1-7.pdf), [Week 8](docs/notes/pdf/week-08.pdf), [Week 9](docs/notes/pdf/week-09.pdf))
 
 Progress log and design decisions: [`docs/progress.md`](docs/progress.md)
