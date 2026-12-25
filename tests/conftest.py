@@ -1,10 +1,13 @@
 """Fixtures shared by the tests."""
 
 import os
+from pathlib import Path
 
 import psycopg
 import pytest
+from fake_files import write_weather
 
+REPO = Path(__file__).resolve().parents[1]
 TEST_DB = "taxi_test"
 
 
@@ -39,3 +42,15 @@ def db(monkeypatch):
         with psycopg.connect(admin.info.dsn, password=password, dbname=TEST_DB, autocommit=True) as conn:
             yield conn
         admin.execute(f"DROP DATABASE {TEST_DB} WITH (FORCE)")
+
+
+@pytest.fixture
+def project(db, tmp_path, monkeypatch):
+    """A small copy of the project folder: real SQL files, fake data."""
+    (tmp_path / "sql").symlink_to(REPO / "sql")
+    zones = tmp_path / "data/raw/zones/taxi_zone_lookup.csv"
+    zones.parent.mkdir(parents=True)
+    zones.write_text('"LocationID","Borough","Zone","service_zone"\n1,"EWR","Newark","EWR"\n2,"Queens","JFK","X"\n')
+    write_weather(tmp_path)
+    monkeypatch.chdir(tmp_path)
+    return tmp_path

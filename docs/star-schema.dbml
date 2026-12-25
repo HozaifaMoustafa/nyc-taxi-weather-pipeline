@@ -1,5 +1,5 @@
 // Star schema for NYC taxi trips and weather. Paste into https://dbdiagram.io to explore it.
-// Design only: dbt builds these tables in Week 10. The reasons are in star-schema.md.
+// dbt builds these tables, see dbt/models/marts. The reasons are in star-schema.md.
 
 Table fact_trips {
   trip_key text [pk, note: 'hash of the columns that identify a ride']
@@ -18,6 +18,8 @@ Table fact_trips {
   tip_amount numeric
   tolls_amount numeric
   total_amount numeric
+  source_month date
+  built_at timestamptz
 }
 
 Table dim_date {

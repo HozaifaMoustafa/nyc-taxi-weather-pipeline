@@ -1,0 +1,60 @@
+models:
+  - name: fact_trips
+    description: One row per taxi ride.
+    columns:
+      - name: trip_key
+        description: Hash of the columns that identify a ride. TLC gives no id.
+        data_tests: [unique, not_null]
+      - name: pickup_date_key
+        data_tests:
+          - relationships: {arguments: {to: ref('dim_date'), field: date_key}}
+      - name: weather_hour_key
+        data_tests:
+          - relationships: {arguments: {to: ref('dim_weather_hour'), field: weather_hour_key}}
+      - name: pickup_zone_key
+        data_tests:
+          - relationships: {arguments: {to: ref('dim_zone'), field: zone_key}}
+      - name: dropoff_zone_key
+        data_tests:
+          - relationships: {arguments: {to: ref('dim_zone'), field: zone_key}}
+      - name: payment_type_key
+        data_tests:
+          - relationships: {arguments: {to: ref('dim_payment_type'), field: payment_type_key}}
+      - name: tip_amount
+        description: Cash tips are not recorded. Use card trips for tip questions.
+      - name: built_at
+        description: When dbt built this row. Used to find months that were loaded again.
+
+  - name: dim_date
+    description: One row per day.
+    columns:
+      - name: date_key
+        data_tests: [unique, not_null]
+
+  - name: dim_weather_hour
+    description: One row per hour, in UTC, with the weather in Central Park.
+    columns:
+      - name: weather_hour_key
+        data_tests: [unique, not_null]
+      - name: is_rainy
+        description: At least 0.5 mm of rain, snow or drizzle in the hour.
+
+  - name: dim_zone
+    description: One row per TLC taxi zone. Used for pickup and dropoff.
+    columns:
+      - name: zone_key
+        data_tests: [unique, not_null]
+
+  - name: dim_payment_type
+    description: One row per TLC payment code.
+    columns:
+      - name: payment_type_key
+        data_tests: [unique, not_null]
+      - name: has_recorded_tips
+        description: Only card trips have reliable tips. Cash tips are never recorded, flex fare tips rarely.
+
+  - name: mart_hourly_demand_weather
+    description: >
+      One row per pickup zone and hour, including hours with 0 trips.
+      To combine rows, add up trips, fares and card_tips first and divide after:
+      an average of averages is wrong.
