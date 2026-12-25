@@ -19,7 +19,7 @@ Building all trips takes about 40 seconds. When nothing new was loaded, it takes
 The first build cannot test this, because everything is new. Our automatic test runs dbt four times, and it caught a mistake that broke only the second run.
 
 ## Why version 1 and not version 2
-dbt 2 is the default for new projects, but it does not officially support Postgres yet. We use 1.12 and will look again in Week 15, when the project moves to BigQuery.
+dbt 2 is the default for new projects, but it does not officially support Postgres yet. We use 1.12 and will look again in Week 15, when the project moves to Databricks.
 
 ## Three pieces of code to understand
 1. `dbt/models/marts/fact_trips.sql`: the `is_incremental()` block.

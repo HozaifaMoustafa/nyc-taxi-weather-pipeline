@@ -12,7 +12,7 @@ A data-engineering capstone built week by week over a 23-week roadmap.
 - [Open-Meteo historical weather API](https://open-meteo.com/en/docs/historical-weather-api) (hourly JSON)
 
 ## Target architecture (Week 19)
-TLC Parquet + zone CSV + Open-Meteo → Python extract (Docker) → GCS data lake (partitioned Parquet) → BigQuery raw → dbt staging → dbt marts (star schema) → dbt tests → Looker Studio. PySpark backfills 12 months; Airflow runs it monthly; GitHub Actions runs ruff + pytest.
+TLC Parquet + zone CSV + Open-Meteo → Python extract (Docker) → Databricks storage (partitioned Parquet) → Databricks SQL raw → dbt staging → dbt marts (star schema) → dbt tests → Databricks dashboard. PySpark on Databricks backfills 12 months; Airflow runs it monthly; GitHub Actions runs ruff + pytest.
 
 ## Quickstart
 ```bash

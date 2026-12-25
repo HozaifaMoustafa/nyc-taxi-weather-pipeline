@@ -25,7 +25,7 @@ Added `docs/weeks-1-2-summary.pdf`: what was built in Weeks 1-2, the new concept
 **Decisions (made at project setup, later weeks depend on them):**
 - **Location:** `~/projects/nyc-taxi-weather-pipeline` on ext4, standalone repo. The study folder is on NTFS (permission and Docker bind-mount quirks) and already inside another repo.
 - **Python 3.12** pinned in `.python-version`. System Python is 3.14, but dbt-bigquery does not list 3.14 yet.
-- **Paths are Hive-partitioned:** `data/raw/yellow/year=YYYY/month=MM/`, month zero-padded. Local layout will mirror GCS exactly (Week 14).
+- **Paths are Hive-partitioned:** `data/raw/yellow/year=YYYY/month=MM/`, month zero-padded. The cloud storage will use the same layout (Week 14).
 - **Month parameter:** `YEAR MONTH` everywhere (bash positional, Python `--year/--month`, Airflow data interval).
 - **Config:** secrets in `.env` (gitignored, template in `.env.example`); non-secret settings in `config/settings.toml` (Week 3).
 - **Log format:** `UTC-ISO-timestamp | LEVEL | component | message`, to stderr.
@@ -63,7 +63,7 @@ Added `docs/weeks-1-2-summary.pdf`: what was built in Weeks 1-2, the new concept
 - File must be named `Dockerfile` (case-sensitive on Linux).
 - Docker here has no `buildx`, so the legacy builder prints a deprecation warning; works for now, installing `docker-buildx` is a system-wide change to decide later.
 
-**Idea for Weeks 13-14 (no paid tools):** try an S3-compatible object store locally in place of paid cloud storage. MinIO was the candidate, but its community edition is archived (see below), so compare alternatives before choosing. Databricks is not free either. Decide at Week 13.
+**Idea for Weeks 13-14 (no paid tools):** try an S3-compatible object store locally in place of paid cloud storage. MinIO was the candidate, but its community edition is archived (see below), so compare alternatives before choosing. Databricks is not free either. Decide at Week 13. **Decided on 2026-12-25: Databricks Free Edition, see the end of this log.**
 
 ## Week 5: SQL & PostgreSQL (2026-12-22)
 **Built:** `sql/schema.sql` (schema `raw`, tables `zones` and `trips`, one index), `src/load_raw.py --year --month` (streams the zone CSV and one month of Parquet into Postgres with `COPY`), `sql/analysis.sql` (10 queries: joins, CTEs, `FILTER`, `CASE`, `RANK`, `LAG`, moving average, median).
@@ -148,7 +148,7 @@ The main findings hold: demand peaks at 20:00, and Manhattan has 87% of pickups.
 **Verified on August and September (6,635,674 trips):** `dbt build` passes 28 of 28 steps in about 70 seconds. With nothing new, the fact table takes 1 second instead of 39. After reloading September only that month is rebuilt. The rain effect calculated from the mart is 10.1%, equal to Week 9. `tests/test_dbt.py` checks first build, no change, new month and corrected month on tiny data; 29 tests in total.
 
 **Decisions:**
-- dbt Core 1.12, not 2: version 2 does not officially support Postgres yet. Look again in Week 15 with BigQuery.
+- dbt Core 1.12, not 2: version 2 does not officially support Postgres yet. Look again in Week 15 with Databricks.
 - Cleaning stays in `src/load.py`; staging models only rename.
 - `fact_trips` replaces whole months (`delete+insert` on `source_month`) when `raw.weather.loaded_at` is newer than `built_at`. Load and dbt must run one after the other, not at the same time; Airflow will do that in Week 11.
 - The mart keeps hours with 0 trips and stores sums, so averages can be combined correctly.
@@ -157,3 +157,26 @@ The main findings hold: demand peaks at 20:00, and Manhattan has 87% of pickups.
 **Problems found and fixed:**
 - The second dbt run failed although the first passed: a `ref` inside `is_incremental()` needs a `depends_on` hint.
 - `load.py` ran `ANALYZE` too late, so removing double rides could take many minutes. It now runs right after the raw load (under 1 minute per month).
+
+## Plan change: Databricks instead of Google Cloud (2026-12-25)
+Weeks 13-17 move from Google Cloud to **Databricks Free Edition**. Nothing is built yet; this is the plan.
+
+| Week | Before | Now |
+|---|---|---|
+| 13 | GCP project, service account, GCS bucket | Databricks workspace, access and secrets, raw files uploaded |
+| 14 | Partitioned Parquet in GCS | Partitioned Parquet and Delta tables in Databricks storage |
+| 15 | BigQuery, dbt on BigQuery | Databricks SQL, dbt on Databricks |
+| 16 | PySpark, results to BigQuery | PySpark on Databricks, 12 months |
+| 17 | Looker Studio | Databricks dashboard |
+
+**Why:**
+- Free Edition needs no bank card; Cloud Storage needs a billing account.
+- The BigQuery sandbox works without a card but does not allow DML, which the incremental `fact_trips` needs, and its tables expire within 60 days.
+- Storage, SQL, Spark and dashboards are in one place.
+
+**Limits to remember:**
+- Free Edition is not for commercial use, so Paradox data (Week 20) must not go there.
+- It has a daily compute quota, and inactive accounts may be deleted. The code and the raw download scripts can rebuild everything.
+- It teaches less about cloud basics (IAM, budgets, buckets). The Week 13 notes will cover them.
+
+**Test first in Week 13:** can the loader and dbt connect to Free Edition from outside? If not, run them inside Databricks. `.env.example` keeps the Google Cloud names until the Databricks ones are known.
