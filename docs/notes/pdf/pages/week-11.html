@@ -1,0 +1,39 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>It runs without me: study notes, Week 11 | Hozaifa Moustafa</title>
+<link rel="stylesheet" href="../design/style.css"><body>
+<div class="p n" data-sky="1"><img src="../design/mark-night-transparent.svg" style="width:33mm;margin:0 0 7mm -4mm;display:block" alt="Hozaifa Moustafa mark">
+<h1>It runs<br>without me.</h1><p style="font-size:13.5pt;line-height:1.45;margin:6mm 0 0;color:var(--muted);max-width:86mm">Week 11 of building a data pipeline for New York taxi trips and weather.</p>
+<svg class="path" data-built="11" viewBox="0 0 980 560" style="width:98mm;display:block;margin-top:0"></svg>
+<div class="ft"><span style="color:var(--star);font-weight:600;font-size:10pt">Hozaifa Moustafa</span><span>hozaifamoustafa.vercel.app</span></div></div>
+
+<div class="p"><h2>What Airflow does</h2><p>It is the conductor of an orchestra. It plays no instrument, but it says who plays, and when.</p>
+<h3>DAG</h3><p>The sheet music: the steps, and the order between them.</p><h3>Task</h3><p>One step. It can fail and be tried again without repeating the others.</p>
+<h3>Schedule</h3><p>Mine runs at 6 am on the 15th of every month. Taxi data is published late, so the December run handles September.</p>
+<div class="k"><p>Airflow only <b>starts</b> my scripts. They still work without it, so I can test them alone.</p></div></div>
+
+<div class="p"><h2>One month, four tasks</h2><p>The two downloads run side by side. The rest waits for both.</p>
+<svg class="flow" viewBox="0 0 980 880" font-family="Inter"><g stroke="#13162e" stroke-width="7" fill="none"><path d="M245 105V240Q245 300 490 330M735 105V240Q735 300 490 330M490 330V760"/></g><g id="st"></g></svg>
+<pre>[trips, weather] <i>&gt;&gt;</i> load <i>&gt;&gt;</i> dbt</pre><p class="s last">The whole order is one line of code.</p></div>
+
+<div class="p"><h2>“Try again tomorrow”</h2><p>On the first real run, the free weather service said no: its daily limit was used up. My plan had two mistakes.</p>
+<h3>I was too impatient</h3><p>I retried after 5, 10 and 20 minutes. A daily limit needs a day.</p>
+<div class="big"><div><strong>35 min</strong>of patience before</div><div><strong>31 hours</strong>of patience now</div></div>
+<h3>One month blocked the rest</h3><p>July was waiting, so August and September waited too. Now each month moves on its own.</p>
+<div class="k"><p style="font:600 15pt/1.35 Fraunces">Choose the wait by asking what failed, and how long it takes to heal.</p></div></div>
+
+<div class="p"><h2>Two words for interviews</h2><h3 style="margin-top:0">Backfill</h3><p>Running the schedule for dates in the past. I asked for three old months with one command.</p>
+<h3>Pool</h3><p>A room with a limited number of seats. Mine has one, so two tasks never write to the database at the same time.</p>
+<h3>Why old lessons matter now</h3><table><tr><td>Week 1</td><td>Exit codes tell Airflow what failed</td></tr><tr><td>Week 7</td><td>Loading twice is safe, so retrying is safe</td></tr><tr><td>Week 10</td><td>dbt finds the new months by itself</td></tr></table>
+<p class="last">Airflow doesn’t make a pipeline reliable. It repeats what is already there, good or bad.</p></div>
+
+<div class="p n" data-sky="2"><h2>Ten questions to test myself</h2><p class="lead">In my own words, without looking back.</p>
+<h3 style="margin-top:12mm">Do I remember it?</h3><ol class="q1"><li><span>1</span>What does an orchestrator do, and what does it not do?</li><li><span>2</span>What is a DAG?</li><li><span>3</span>What is a backfill?</li><li><span>4</span>Why does the December run handle September?</li></ol></div>
+
+<div class="p n" data-sky="3"><h3>Can I use it?</h3><ol><li><span>5</span>The load fails, but both downloads worked. What does Airflow run again?</li><li><span>6</span>A password is wrong. Do retries help?</li><li><span>7</span>Why may the two downloads run together, but not two loads?</li><li><span>8</span>Airflow was switched off on the 15th. What happens when it starts again?</li></ol>
+<h3 style="margin-top:7mm">Can I defend it?</h3><ol><li><span>9</span>Why keep the logic in scripts and not inside the DAG?</li><li><span>10</span>A teammate says: “A simple cron job is enough.” When are they right?</li></ol></div>
+
+<div class="p n" data-sky="4"><img src="../design/mark-night-transparent.svg" style="width:33mm;margin:62mm 0 6mm -4mm;display:block" alt=""><div><h2>Next: stopping bad data before it spreads.</h2><p style="color:var(--muted)" class="last">The code and weekly notes are public:<br><a style="color:var(--feS);text-decoration:none" href="https://github.com/HozaifaMoustafa/nyc-taxi-weather-pipeline/tree/hozaifa/main">github.com/HozaifaMoustafa/<br>nyc-taxi-weather-pipeline</a></p></div></div>
+<script src="../design/pages.js"></script>
+<script>
+const N=[[245,85,'Trips','download'],[735,85,'Weather','download'],[490,420,'Load','raw and clean tables'],[490,745,'dbt build','star schema and tests']];
+document.getElementById('st').innerHTML=N.map(([x,y,a,b],i)=>`<rect x="${x-215}" y="${y-85}" width="430" height="170" rx="16" fill="${i==3?'#2f62b8':'#13162e'}"/><text x="${x}" y="${y-4}" text-anchor="middle" font-family="Fraunces" font-weight="600" font-size="50" fill="#f4efe2">${a}</text><text x="${x}" y="${y+46}" text-anchor="middle" font-size="35" fill="${i==3?'#f4efe2':'#a3a5c6'}">${b}</text>`).join('');
+</script></body></html>

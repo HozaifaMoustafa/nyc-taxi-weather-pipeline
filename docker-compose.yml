@@ -27,6 +27,38 @@ services:
       postgres:
         condition: service_healthy
 
+  # Starts only when asked for: docker compose --profile airflow up -d --build
+  airflow:
+    profiles: [airflow]
+    build:
+      context: .
+      dockerfile: airflow/Dockerfile
+    user: "${AIRFLOW_UID:-50000}:0"  # on Linux: your own user id, so you own the files in data/
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres/airflow
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      # No login page. Safe only because the port below is open to this computer alone.
+      AIRFLOW__CORE__SIMPLE_AUTH_MANAGER_ALL_ADMINS: "true"
+      PYTHONDONTWRITEBYTECODE: "1"
+      DBT_TARGET_PATH: /tmp/dbt/target
+      DBT_LOG_PATH: /tmp/dbt/logs
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - ./airflow/dags:/opt/airflow/dags:ro
+      - ./scripts:/opt/project/scripts:ro
+      - ./src:/opt/project/src:ro
+      - ./sql:/opt/project/sql:ro
+      - ./dbt:/opt/project/dbt:ro
+      - ./data:/opt/project/data
+    depends_on:
+      postgres:
+        condition: service_healthy
+
 volumes:
   pgdata:
   pgadmin_data:
