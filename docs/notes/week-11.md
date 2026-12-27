@@ -18,6 +18,11 @@ The free weather API answered: "Daily API request limit exceeded. Please try aga
 1. It retried after 5, 10 and 20 minutes. That cannot help against a daily limit. Downloads now wait 1, 2, 4, 8 and 16 hours.
 2. It allowed one run at a time, so the waiting month blocked the others. Now three runs may be open, and the pool protects the database.
 
+July arrived on the second try, after the limit was reset.
+
+## A third month changed the answer
+With August and September, rain went with 10.1% more trips. With July added it is 4.0%, and July alone is -3.6%. The code did not change; there was simply more data. A result that moves this much is not ready to be called a finding.
+
 ## Three pieces of code to understand
 1. The last line of the DAG: `[download_trips, extract_weather] >> load >> dbt_build`.
 2. `data_month`: turns the date of the run into the month of data.
