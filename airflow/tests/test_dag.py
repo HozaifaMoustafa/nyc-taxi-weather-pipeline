@@ -23,6 +23,7 @@ def test_order_of_the_tasks(dag):
         "download_trips": set(),
         "extract_weather": set(),
         "upload_raw": {"download_trips", "extract_weather"},
+        "build_silver": {"upload_raw"},
         "load": {"download_trips", "extract_weather"},
         "check_data": {"load"},
         "dbt_build": {"check_data"},
@@ -31,7 +32,7 @@ def test_order_of_the_tasks(dag):
 
 def test_steps_on_other_servers_can_wait_longer_than_a_day(dag):
     """The weather API and Databricks Free Edition both have a daily limit."""
-    for name in ("download_trips", "extract_weather", "upload_raw"):
+    for name in ("download_trips", "extract_weather", "upload_raw", "build_silver"):
         task = dag.get_task(name)
         assert task.retry_exponential_backoff
         assert sum((task.retry_delay * 2**n for n in range(task.retries)), timedelta()) > timedelta(days=1)

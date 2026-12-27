@@ -1,0 +1,50 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>A lake, not a swamp: study notes, Week 14 | Hozaifa Moustafa</title>
+<link rel="stylesheet" href="../design/style.css"><body>
+<div class="p n" data-sky="1"><img src="../design/mark-night-transparent.svg" style="width:33mm;margin:0 0 7mm -4mm;display:block" alt="Hozaifa Moustafa mark">
+<h1>A lake,<br>not a swamp.</h1><p style="font-size:13.5pt;line-height:1.45;margin:6mm 0 0;color:var(--muted);max-width:86mm">Week 14 of building a data pipeline for New York taxi trips and weather.</p>
+<svg class="path" data-built="14" viewBox="0 0 980 560" style="width:98mm;display:block;margin-top:0"></svg>
+<div class="ft"><span style="color:var(--star);font-weight:600;font-size:10pt">Hozaifa Moustafa</span><span>hozaifamoustafa.vercel.app</span></div></div>
+
+<div class="p"><h2>What a data lake is</h2><p>A place for files of any kind, kept cheaply, with tables on top.</p>
+<h3>Lake or swamp?</h3><p>Without order, nobody knows which file is right. That is a swamp. Layers and names keep it a lake.</p>
+<svg class="flow" viewBox="0 0 980 640" font-family="Inter" fill="#13162e"><path d="M70 70V530" stroke="#13162e" stroke-width="7" fill="none"/><g id="fs"></g></svg>
+<div class="k" style="margin-top:0"><p>Think of a kitchen: the delivery, the washed vegetables, the dish. I never throw away the <b>delivery note</b>.</p></div></div>
+
+<div class="p"><h2>Rows or columns</h2><p>Question: what is the average fare?</p>
+<h3>CSV stores rows</h3><p>Like a book, one trip per line. To find the fares, I read every page.</p>
+<h3>Parquet stores columns</h3><p>All fares stand together. I open that one drawer and leave the other 20 closed.</p>
+<div class="big"><div><strong>279 ms</strong>CSV, one column</div><div><strong>13 ms</strong>Parquet, one column</div></div>
+<h3>And the size?</h3><p>3.9 million trips take 441 MB as CSV and 81 MB as Parquet. Values in one column look alike, so they shrink well.</p>
+<p class="s last">Measured on one computer. The times will differ on another.</p></div>
+
+<div class="p"><h2>Be fair to CSV</h2><p>A zipped CSV is small too. But look at the time:</p>
+<table><tr><th>Format</th><th>Size</th><th>One column</th></tr><tr><td>CSV</td><td>441 MB</td><td>279 ms</td></tr><tr><td>CSV, zipped</td><td>75 MB</td><td>1,059 ms</td></tr><tr><td>Parquet</td><td>81 MB</td><td>13 ms</td></tr></table>
+<p>A zipped file has to be unpacked from the start, even for one column.</p>
+<h3>When CSV is right</h3><p>A small list that a person opens in Excel. My taxi zones are a CSV with 265 lines, and that is fine.</p>
+<div class="k"><p>The question is never “which format is best?” It is <b>“who reads it, and how?”</b></p></div></div>
+
+<div class="p"><h2>Files with a logbook</h2><p>A folder of Parquet files has a weakness. If I replace a month and it stops halfway, the folder is a mess.</p>
+<h3>Delta</h3><p>A Delta table is Parquet files plus a logbook. A change counts only when it is written in the book.</p>
+<pre>INSERT INTO silver.trips
+<i>REPLACE WHERE</i> source_month = :month</pre><p class="s">“Swap this month, all at once.”</p>
+<h3>Iceberg</h3><p>Another well-known format with the same idea. Many tools can read it.</p>
+<h3>Partition</h3><p class="last">Folders by year and month. A question about September doesn’t open August.</p></div>
+
+<div class="p"><h2>Two systems, two answers</h2><p>In November, New York has 1 am twice, because the clocks go back. I asked both systems for the world time of 1 am:</p>
+<div class="big"><div><strong>06:00</strong>Postgres took the second one</div><div><strong>05:00</strong>Databricks took the first</div></div>
+<p>Neither is wrong. But my two copies would have used different weather for the same trips, and only in winter.</p>
+<h3>How I compare now</h3><p>Not only the number of rows. Also the sums: fares, tips, miles and times.</p>
+<div class="k"><p>Three months, 9,924,303 trips, <b>equal to the cent</b> in both systems. Equal code is not proof. Equal results are.</p></div></div>
+
+<div class="p n" data-sky="2"><h2>Ten questions to test myself</h2><p class="lead">In my own words, without looking back.</p>
+<h3 style="margin-top:12mm">Do I remember it?</h3><ol class="q1"><li><span>1</span>What are bronze, silver and gold?</li><li><span>2</span>How do CSV and Parquet store a table?</li><li><span>3</span>What does a Delta table add to Parquet?</li><li><span>4</span>What is a partition good for?</li></ol></div>
+
+<div class="p n" data-sky="3"><h3>Can I use it?</h3><ol><li><span>5</span>A colleague wants 200 rows for Excel. Which format?</li><li><span>6</span>A question always reads all columns of a few rows. Does Parquet still win?</li><li><span>7</span>Would I partition by taxi zone and hour? What could go wrong?</li><li><span>8</span>A cleaning rule was wrong. Which layers do I build again?</li></ol>
+<h3 style="margin-top:7mm">Can I defend it?</h3><ol><li><span>9</span>We move to a new database, and all row counts match. Are we done?</li><li><span>10</span>“Storage is cheap, let’s keep CSV.” What do I answer?</li></ol></div>
+
+<div class="p n" data-sky="4"><img src="../design/mark-night-transparent.svg" style="width:33mm;margin:62mm 0 6mm -4mm;display:block" alt=""><div><h2>Next: the star schema in the cloud.</h2><p style="color:var(--muted)" class="last">The code and weekly notes are public:<br><a style="color:var(--feS);text-decoration:none" href="https://github.com/HozaifaMoustafa/nyc-taxi-weather-pipeline/tree/hozaifa/main">github.com/HozaifaMoustafa/<br>nyc-taxi-weather-pipeline</a></p></div></div>
+<script src="../design/pages.js"></script>
+<script>
+const F=[[70,'Bronze','What the source sent, untouched'],[300,'Silver','Checked, tidy, one row per ride'],[530,'Gold','Ready to answer questions']];
+document.getElementById('fs').innerHTML=F.map(([y,a,b],i)=>`<circle cx="70" cy="${y}" r="21" fill="${i==1?'#2f62b8':'#13162e'}"/><text x="125" y="${y+4}" font-family="Fraunces" font-weight="600" font-size="50">${a}</text><text x="125" y="${y+55}" font-size="37" fill="#4b4d6b">${b}</text>`).join('');
+</script></body></html>

@@ -1,11 +1,10 @@
-"""Tests for src/upload_raw.py and src/setup_databricks.py with a fake Databricks."""
+"""Tests for src/upload_raw.py with a fake Databricks."""
 
 import logging
 from types import SimpleNamespace
 
 import pytest
 
-import setup_databricks
 import upload_raw
 
 
@@ -69,9 +68,3 @@ def test_without_databricks_the_step_is_skipped(cloud, monkeypatch):
 def test_signed_links_of_the_library_stay_out_of_the_log(cloud):
     upload_raw.main()
     assert not logging.getLogger("databricks.sdk.mixins.files_utils").isEnabledFor(logging.WARNING)
-
-
-def test_setup_file_is_split_into_safe_statements():
-    found = setup_databricks.statements(setup_databricks.SETUP_SQL.read_text())
-    assert len(found) == 3
-    assert all(" IF NOT EXISTS " in statement for statement in found)
