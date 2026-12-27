@@ -1,4 +1,4 @@
-"""Monthly pipeline: download trips and weather, load them, build the star schema.
+"""Monthly pipeline: download trips and weather, load and check them, build the star schema.
 
 Airflow only decides what runs, when, and what to do after a failure. The work is done
 by the scripts of this project, which also run without Airflow.
@@ -13,9 +13,11 @@ import pendulum
 from airflow.providers.standard.operators.bash import BashOperator
 from airflow.sdk import DAG, Param
 
+from alerts import build_issue, send_issue
+
 PUBLISHED_AFTER_MONTHS = 3
 PYTHON = "/home/airflow/pipeline/bin/python"
-DBT = "/home/airflow/pipeline/bin/dbt"
+DBT_BUILD = "/home/airflow/pipeline/bin/dbt build --project-dir dbt --profiles-dir dbt"
 
 # ${DATA_MONTH%-*} is the year and ${DATA_MONTH#*-} the month.
 YEAR = '"${DATA_MONTH%-*}"'
@@ -34,6 +36,12 @@ def data_month(dag_run, params):
     return run_date.subtract(months=PUBLISHED_AFTER_MONTHS).format("YYYY-MM")
 
 
+def alert(context):
+    """Runs when a task has failed and has no retries left."""
+    month = data_month(context["dag_run"], context["params"])
+    send_issue(build_issue(context["ti"].task_id, month, context["run_id"]))
+
+
 with DAG(
     dag_id="taxi_weather_monthly",
     doc_md=__doc__,
@@ -50,7 +58,11 @@ with DAG(
         "execution_timeout": timedelta(hours=1),
         "cwd": "/opt/project",
         "append_env": True,
-        "env": {"DATA_MONTH": "{{ data_month(dag_run, params) }}"},
+        "env": {
+            "DATA_MONTH": "{{ data_month(dag_run, params) }}",
+            "DBT_TARGET_PATH": "/tmp/dbt/{{ data_month(dag_run, params) }}",  # alerts.py reads it
+        },
+        "on_failure_callback": alert,
     },
     tags=["taxi", "weather"],
 ) as dag:
@@ -70,10 +82,18 @@ with DAG(
         bash_command=f"{PYTHON} src/load.py --year {YEAR} --month {MONTH}",
         pool="warehouse",
     )
+    # The gate: bad data stops here. No retries, because waiting does not repair data.
+    check_data = BashOperator(
+        task_id="check_data",
+        bash_command=f"{DBT_BUILD} --select path:seeds path:models/staging",
+        pool="warehouse",
+        retries=0,
+    )
     dbt_build = BashOperator(
         task_id="dbt_build",
-        bash_command=f"{DBT} build --project-dir dbt --profiles-dir dbt",
+        bash_command=f"{DBT_BUILD} --select path:models/marts",
         pool="warehouse",
+        retries=1,
     )
 
-    [download_trips, extract_weather] >> load >> dbt_build
+    [download_trips, extract_weather] >> load >> check_data >> dbt_build

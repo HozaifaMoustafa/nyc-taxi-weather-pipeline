@@ -1,0 +1,46 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Bad data stops here: study notes, Week 12 | Hozaifa Moustafa</title>
+<link rel="stylesheet" href="../design/style.css"><body>
+<div class="p n" data-sky="1"><img src="../design/mark-night-transparent.svg" style="width:33mm;margin:0 0 7mm -4mm;display:block" alt="Hozaifa Moustafa mark">
+<h1>Bad data<br>stops here.</h1><p style="font-size:13.5pt;line-height:1.45;margin:6mm 0 0;color:var(--muted);max-width:86mm">Week 12 of building a data pipeline for New York taxi trips and weather.</p>
+<svg class="path" data-built="12" viewBox="0 0 980 560" style="width:98mm;display:block;margin-top:0"></svg>
+<div class="ft"><span style="color:var(--star);font-weight:600;font-size:10pt">Hozaifa Moustafa</span><span>hozaifamoustafa.vercel.app</span></div></div>
+
+<div class="p"><h2>Two kinds of tests</h2><table><tr><td>Code tests</td><td>Is my code right? They use invented data and run when the code changes.</td></tr><tr><td>Data tests</td><td>Is today’s data right? They use the real data and run every time it arrives.</td></tr></table>
+<h3>Why I need both</h3><p>The code can be perfect and the file can still be broken. A factory checks its machines, and it also checks the milk that comes in.</p>
+<div class="k"><p style="font:600 15pt/1.35 Fraunces">A late dashboard is better than a wrong one.</p></div>
+<p class="last">Late, people ask me. Wrong, they decide something and nobody asks.</p></div>
+
+<div class="p"><h2>The gate</h2><p>The checks stand before the star schema. If one fails, nothing after it runs.</p>
+<svg class="flow" viewBox="0 0 980 830" font-family="Inter" fill="#13162e"><path d="M70 70V710" stroke="#13162e" stroke-width="7" fill="none"/><g id="fs"></g></svg>
+<p class="last">No retries here. Waiting can bring back a server, but it doesn’t repair data.</p></div>
+
+<div class="p"><h2>Four questions to ask data</h2><h3 style="margin-top:0">Does it exist?</h3><p>Every zone and payment code must be in my lists.</p>
+<h3>Is it possible?</h3><p>No negative tips. No taxi at 200 miles an hour.</p>
+<h3>Is it all here?</h3><p>Every day needs trips, and every hour needs weather. Missing rows make no noise.</p>
+<h3>Is it normal?</h3><p>I reject about 7% of the trips every month. That is normal here. At 15%, something has changed, and I want to know.</p>
+<div class="k"><p>Some checks allow <b>zero</b> bad rows. Others allow a <b>normal share</b>. Knowing which is which is the real work.</p></div></div>
+
+<div class="p"><h2>The check that didn’t stop it</h2><p>I added one trip from a zone that doesn’t exist. The check failed, as it should.</p>
+<p><b>But the bad trip still reached my star schema.</b></p>
+<p>dbt holds a table back only if it reads everything the failed check reads. My check also read the list of zones. The trips table didn’t.</p>
+<h3>The fix</h3><p>Run all checks first, as their own step. Build only when they pass.</p>
+<table><tr><th>One broken trip</th><th>Before</th><th>Now</th></tr><tr><td>Check fails</td><td>Yes</td><td>Yes</td></tr><tr><td>Bad trip gets in</td><td><b>Yes</b></td><td>No</td></tr></table>
+<div class="k"><p>An alarm that rings is not a door that closes. <b>Test the door.</b></p></div></div>
+
+<div class="p"><h2>A useful alert</h2><p>When a step fails, the pipeline opens an issue on GitHub. This is what it says:</p>
+<div class="k"><p style="font:600 13pt/1.35 Fraunces">Pipeline: check_data failed for 2026-11</p><p>Failed checks: <b>pickup_zone_exists</b> (1 row)</p><p>The star schema and the dashboard table still have the last good data.</p></div>
+<h3>It answers three things</h3><p>What failed, whether anyone is seeing wrong numbers, and what to do now.</p>
+<h3>And it stays quiet</h3><p class="last">I ran the broken month twice and got one issue. If an alert repeats itself all day, people stop reading it.</p></div>
+
+<div class="p n" data-sky="2"><h2>Ten questions to test myself</h2><p class="lead">In my own words, without looking back.</p>
+<h3 style="margin-top:12mm">Do I remember it?</h3><ol class="q1"><li><span>1</span>What is the difference between a code test and a data test?</li><li><span>2</span>What is a gate in a pipeline?</li><li><span>3</span>What does “complete” mean for data?</li><li><span>4</span>Why does the gate have no retries?</li></ol></div>
+
+<div class="p n" data-sky="3"><h3>Can I use it?</h3><ol><li><span>5</span>A shop’s sales table arrives every night. Name three checks for it.</li><li><span>6</span>A check allows 0 odd rows and fails every month. What do I do?</li><li><span>7</span>A new taxi zone opens. Which check fails, and is the data wrong?</li><li><span>8</span>What should a good alert say?</li></ol>
+<h3 style="margin-top:7mm">Can I defend it?</h3><ol><li><span>9</span>My manager wants the dashboard today, but a check failed. What do I say?</li><li><span>10</span>Why did the check fail and the bad trip still get in?</li></ol></div>
+
+<div class="p n" data-sky="4"><img src="../design/mark-night-transparent.svg" style="width:33mm;margin:62mm 0 6mm -4mm;display:block" alt=""><div><h2>Next: moving to the cloud with Databricks.</h2><p style="color:var(--muted)" class="last">The code and weekly notes are public:<br><a style="color:var(--feS);text-decoration:none" href="https://github.com/HozaifaMoustafa/nyc-taxi-weather-pipeline/tree/hozaifa/main">github.com/HozaifaMoustafa/<br>nyc-taxi-weather-pipeline</a></p></div></div>
+<script src="../design/pages.js"></script>
+<script>
+const F=[[70,'Load','Trips and weather arrive'],[283,'Check','15 questions about the data'],[497,'Build','Only if every answer is good'],[710,'Dashboard table','Always the last good data']];
+document.getElementById('fs').innerHTML=F.map(([y,a,b],i)=>`<circle cx="70" cy="${y}" r="${i==1?27:21}" fill="${i==1?'#2f62b8':'#13162e'}"/><text x="125" y="${y+4}" font-family="Fraunces" font-weight="600" font-size="50">${a}</text><text x="125" y="${y+55}" font-size="37" fill="#4b4d6b">${b}</text>`).join('');
+</script></body></html>

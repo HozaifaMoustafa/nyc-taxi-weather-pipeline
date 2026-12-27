@@ -2,6 +2,8 @@
 sources:
   - name: raw
     tables:
+      - name: trips
+        description: What TLC sent, bad rows included.
       - name: zones
       - name: weather
         description: One row per loaded month. loaded_at tells dbt which months are new.

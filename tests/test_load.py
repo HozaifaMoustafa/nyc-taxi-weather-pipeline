@@ -8,9 +8,9 @@ from datetime import UTC, datetime, timedelta
 import pyarrow as pa
 import pyarrow.parquet as pq
 import pytest
-from fake_files import write_trips, write_weather
 
 import load
+from fake_files import write_trips, write_weather
 
 
 def run(monkeypatch, month=11):

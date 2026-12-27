@@ -5,6 +5,7 @@ from pathlib import Path
 
 import psycopg
 import pytest
+
 from fake_files import write_weather
 
 REPO = Path(__file__).resolve().parents[1]

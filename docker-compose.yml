@@ -44,7 +44,9 @@ services:
       # No login page. Safe only because the port below is open to this computer alone.
       AIRFLOW__CORE__SIMPLE_AUTH_MANAGER_ALL_ADMINS: "true"
       PYTHONDONTWRITEBYTECODE: "1"
-      DBT_TARGET_PATH: /tmp/dbt/target
+      # Empty means: no GitHub issue after a failure, only the log.
+      GITHUB_ALERT_REPO: ${GITHUB_ALERT_REPO:-}
+      GITHUB_ALERT_TOKEN: ${GITHUB_ALERT_TOKEN:-}
       DBT_LOG_PATH: /tmp/dbt/logs
     ports:
       - "127.0.0.1:8080:8080"

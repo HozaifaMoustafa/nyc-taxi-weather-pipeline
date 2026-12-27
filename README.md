@@ -36,7 +36,8 @@ If your database still has the Week 5 tables, run `DROP SCHEMA raw CASCADE;` onc
 Build the star schema and its data tests with dbt (schema `analytics`), then open the docs site:
 ```bash
 cd dbt
-../.venv/bin/dbt build --profiles-dir .
+../.venv/bin/dbt build --profiles-dir . --select path:seeds path:models/staging \
+  && ../.venv/bin/dbt build --profiles-dir . --select path:models/marts   # only if all checks pass
 ../.venv/bin/dbt docs generate --profiles-dir . && ../.venv/bin/dbt docs serve --profiles-dir .
 ```
 
@@ -68,9 +69,10 @@ uv pip install --python .venv -r requirements-dev.txt
 | 8 | Testing and CI | done |
 | 9 | Star schema design ([diagram](docs/star-schema.md)) | done |
 | 10 | dbt: star schema, mart and data tests | done |
-| 11 | Airflow: monthly run, retries, backfill | in review |
-| 12-20 | see `docs/progress.md` | planned |
+| 11 | Airflow: monthly run, retries, backfill | done |
+| 12 | Data quality: checks, gate, GitHub alert | in review |
+| 13-20 | see `docs/progress.md` | planned |
 
-Study notes per week: [`docs/notes/`](docs/notes/) (PDF: [Weeks 1-7](docs/notes/pdf/weeks-1-7.pdf), [Week 8](docs/notes/pdf/week-08.pdf), [Week 9](docs/notes/pdf/week-09.pdf), [Week 10](docs/notes/pdf/week-10.pdf), [Week 11](docs/notes/pdf/week-11.pdf))
+Study notes per week: [`docs/notes/`](docs/notes/) (PDF: [Weeks 1-7](docs/notes/pdf/weeks-1-7.pdf), [Week 8](docs/notes/pdf/week-08.pdf), [Week 9](docs/notes/pdf/week-09.pdf), [Week 10](docs/notes/pdf/week-10.pdf), [Week 11](docs/notes/pdf/week-11.pdf), [Week 12](docs/notes/pdf/week-12.pdf))
 
 Progress log and design decisions: [`docs/progress.md`](docs/progress.md)
