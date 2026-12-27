@@ -281,3 +281,14 @@ Compared with dry hours (under 0.1 mm) of the same month, weekday and hour; the 
 - The mart has a new column `trips_with_fare`, because the average fare must not count rides with an unknown fare.
 - The full year is only in Databricks. Postgres keeps a few months for tests and comparison.
 - The Spark job is not part of the monthly DAG: it answers a question about a year and is started by hand.
+
+## Week 17: Dashboards (2026-12-27)
+**Built:** a public page (`docs/dashboard/`, built by `src/export_dashboard.py` from the gold tables) and a dashboard inside Databricks (`src/publish_databricks_dashboard.py`, name "NYC taxi trips and weather"). Both show rides, rides per day, average fare, card tip, rides per day and hour, pickup places, and the effect of rain and snow with its range. Both can be filtered by period and borough.
+
+**Verified:** all charts of the page add up to the same 43,598,300 rides, or it is not built. Rides, average fare ($21.58) and card tip (21.9%) are equal on the page and in Databricks. The page was checked on desktop and phone sizes. The queries of all Databricks widgets run; how that dashboard looks can only be checked by a person who is signed in.
+
+**Decisions:**
+- Two dashboards: a Databricks dashboard needs an account, and the README needs a link that everyone can open.
+- The page contains only totals per day, hour and zone, so it needs no key and no server. To update it: run the export and commit `index.html`. A test fails if the template was changed without building the page again.
+- The Databricks dashboard uses the rights of the person who looks at it. Publishing gives nobody new access.
+- The page is served by GitHub Pages from the folder `docs/` of `hozaifa/main`. This has to be switched on once in the repository settings.
