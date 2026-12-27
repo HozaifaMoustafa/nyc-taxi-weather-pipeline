@@ -50,6 +50,12 @@ docker compose exec airflow airflow backfill create --dag-id taxi_weather_monthl
   --from-date 2026-10-15 --to-date 2026-12-16 --max-active-runs 3
 ```
 
+Copy the raw files to Databricks (fill in `DATABRICKS_HOST` and `DATABRICKS_TOKEN` in `.env` first; Airflow does the upload every month):
+```bash
+.venv/bin/python src/setup_databricks.py                    # once
+.venv/bin/python src/upload_raw.py --year 2026 --month 9
+```
+
 Run the checks that GitHub runs (Postgres must be up for the database tests):
 ```bash
 uv pip install --python .venv -r requirements-dev.txt
@@ -70,9 +76,10 @@ uv pip install --python .venv -r requirements-dev.txt
 | 9 | Star schema design ([diagram](docs/star-schema.md)) | done |
 | 10 | dbt: star schema, mart and data tests | done |
 | 11 | Airflow: monthly run, retries, backfill | done |
-| 12 | Data quality: checks, gate, GitHub alert | in review |
-| 13-20 | see `docs/progress.md` | planned |
+| 12 | Data quality: checks, gate, GitHub alert | done |
+| 13 | Cloud: raw files in Databricks | in review |
+| 14-20 | see `docs/progress.md` | planned |
 
-Study notes per week: [`docs/notes/`](docs/notes/) (PDF: [Weeks 1-7](docs/notes/pdf/weeks-1-7.pdf), [Week 8](docs/notes/pdf/week-08.pdf), [Week 9](docs/notes/pdf/week-09.pdf), [Week 10](docs/notes/pdf/week-10.pdf), [Week 11](docs/notes/pdf/week-11.pdf), [Week 12](docs/notes/pdf/week-12.pdf))
+Study notes per week: [`docs/notes/`](docs/notes/) (PDF: [Weeks 1-7](docs/notes/pdf/weeks-1-7.pdf), [Week 8](docs/notes/pdf/week-08.pdf), [Week 9](docs/notes/pdf/week-09.pdf), [Week 10](docs/notes/pdf/week-10.pdf), [Week 11](docs/notes/pdf/week-11.pdf), [Week 12](docs/notes/pdf/week-12.pdf), [Week 13](docs/notes/pdf/week-13.pdf))
 
 Progress log and design decisions: [`docs/progress.md`](docs/progress.md)

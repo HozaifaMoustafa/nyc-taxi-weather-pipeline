@@ -179,7 +179,7 @@ Weeks 13-17 move from Google Cloud to **Databricks Free Edition**. Nothing is bu
 - It has a daily compute quota, and inactive accounts may be deleted. The code and the raw download scripts can rebuild everything.
 - It teaches less about cloud basics (IAM, budgets, buckets). The Week 13 notes will cover them.
 
-**Test first in Week 13:** can the loader and dbt connect to Free Edition from outside? If not, run them inside Databricks. `.env.example` keeps the Google Cloud names until the Databricks ones are known.
+**Test first in Week 13:** can the loader and dbt connect to Free Edition from outside? If not, run them inside Databricks.
 
 ## Week 11: Orchestration with Airflow (2026-12-26 to 2026-12-27)
 **Built:** the DAG `taxi_weather_monthly` (Airflow 3.4.1 in Docker): trips and weather are downloaded side by side, then `load.py`, then `dbt build`. It runs at 06:00 on the 15th and handles the month three months earlier. `docker compose --profile airflow up -d --build` starts it.
@@ -211,3 +211,15 @@ Without the weekends of 4 July and Labor Day: July +1.0%, September -2.9%, all +
 - Limits come from the real data: rejected trips are 6.8 to 8.2% a month (limit 15%), impossible speeds or durations about 0.02% (limit 0.1%).
 - Issues are public like the repository, so they contain only the step, the month, the names of failed checks and the run.
 - Without `GITHUB_ALERT_REPO` and `GITHUB_ALERT_TOKEN` in `.env`, failures are only in the Airflow log.
+
+## Week 13: Cloud fundamentals with Databricks (2026-12-27)
+**Built:** `src/setup_databricks.py` (catalog `taxi_weather`, schema `raw`, volume `files`), `src/upload_raw.py --year --month` (trips, weather and zones, unchanged and with the same folders) and the step `upload_raw` in the Airflow DAG.
+
+**Verified on Databricks Free Edition:** Airflow uploaded July, August and September. Databricks counts 10,742,869 trips, exactly as many as `raw.trips` in Postgres, month by month. The size of every file is checked after the upload. The question from the plan is answered: scripts can connect from outside.
+
+**Decisions / findings:**
+- The REST API cannot create a catalog in Free Edition; the SQL command `CREATE CATALOG` can.
+- `databricks-sdk` writes signed upload links to the log at level INFO. They work like a key for a short time, so `setup_logging` silences the library; a test checks it.
+- The upload runs beside the local load, so a problem in the cloud does not stop the local star schema. Without `DATABRICKS_HOST` the step is skipped (exit code 99).
+- The token opens the whole workspace and should be replaced before it expires. A company would use a service principal with fewer rights.
+- Only the catalog `taxi_weather` belongs to this project; other catalogs in the workspace are not touched.

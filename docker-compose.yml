@@ -44,6 +44,9 @@ services:
       # No login page. Safe only because the port below is open to this computer alone.
       AIRFLOW__CORE__SIMPLE_AUTH_MANAGER_ALL_ADMINS: "true"
       PYTHONDONTWRITEBYTECODE: "1"
+      # Empty means: the step that uploads to Databricks is skipped.
+      DATABRICKS_HOST: ${DATABRICKS_HOST:-}
+      DATABRICKS_TOKEN: ${DATABRICKS_TOKEN:-}
       # Empty means: no GitHub issue after a failure, only the log.
       GITHUB_ALERT_REPO: ${GITHUB_ALERT_REPO:-}
       GITHUB_ALERT_TOKEN: ${GITHUB_ALERT_TOKEN:-}
