@@ -54,3 +54,14 @@ jobs:
           --constraint "https://raw.githubusercontent.com/apache/airflow/constraints-$AIRFLOW_VERSION/constraints-3.12.txt"
       - run: .venv/bin/airflow db migrate
       - run: .venv/bin/pytest -v airflow/tests
+
+  # The Spark job, on a small invented month. Java is already on the runner.
+  spark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+      - run: uv venv --python 3.12 .venv
+      - run: uv pip install --python .venv -r spark/requirements.txt
+      - run: .venv/bin/pytest -v spark/tests

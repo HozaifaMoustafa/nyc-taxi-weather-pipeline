@@ -57,6 +57,21 @@ def test_ride_recorded_twice_is_counted_once(project, db, monkeypatch):
     assert rows(db, "SELECT payment_type, tip_amount FROM clean.trips") == [(0, 5)]
 
 
+def test_two_flex_fare_copies_are_counted_once(project, db, monkeypatch):
+    """One week in May 2026 has rides twice, both times as flex fare. Keep the higher tip."""
+    flex = {"payment_type": 0, "passenger_count": None}
+    write_trips(project, [flex | {"tip_amount": 0.0}, flex | {"tip_amount": 4.0, "total_amount": 19.7}])
+    run(monkeypatch)
+    assert rows(db, "SELECT tip_amount FROM clean.trips") == [(4,)]
+
+
+def test_real_ride_with_a_broken_fare_is_kept_without_the_fare(project, db, monkeypatch):
+    flex = {"payment_type": 0, "passenger_count": None, "fare_amount": -4.2}
+    write_trips(project, [flex | {"total_amount": 15.0}, flex | {"total_amount": -3.0, "trip_distance": 9.0}])
+    run(monkeypatch)
+    assert rows(db, "SELECT fare_amount, total_amount FROM clean.trips") == [(None, 15)]
+
+
 def test_similar_ride_with_another_fare_is_kept(project, db, monkeypatch):
     write_trips(project, [{"payment_type": 0, "passenger_count": None}, {"fare_amount": 15.0}])
     run(monkeypatch)
@@ -64,7 +79,7 @@ def test_similar_ride_with_another_fare_is_kept(project, db, monkeypatch):
 
 
 def test_loading_twice_changes_nothing(project, db, monkeypatch):
-    write_trips(project, [{}, {}, {"fare_amount": 30.0}])  # two equal trips: both must stay
+    write_trips(project, [{}, {"fare_amount": 20.0}, {"fare_amount": 30.0}])
     everything = "SELECT * FROM clean.trips ORDER BY fare_amount"
     weather = "SELECT * FROM clean.weather_hourly ORDER BY hour_utc"
     run(monkeypatch)
@@ -85,7 +100,7 @@ def test_reloading_a_month_leaves_the_others_alone(project, db, monkeypatch):
     write_trips(project, [{}])
     run(monkeypatch, month=10)
     run(monkeypatch)
-    write_trips(project, [{}, {}])  # TLC publishes a corrected November
+    write_trips(project, [{}, {"fare_amount": 30.0}])  # TLC publishes a corrected November
     run(monkeypatch)
     by_month = "SELECT to_char(source_month, 'MM'), count(*) FROM clean.trips GROUP BY 1 ORDER BY 1"
     assert rows(db, by_month) == [("10", 1), ("11", 2)]
@@ -130,3 +145,11 @@ def test_new_column_in_the_file_stops_the_load(project, monkeypatch):
     with pytest.raises(SystemExit) as stop:
         run(monkeypatch)
     assert stop.value.code == 1
+
+
+def test_older_file_without_request_source_is_loaded(project, db, monkeypatch):
+    write_trips(project, [{}])
+    path = next(project.glob("data/raw/yellow/*/*/*.parquet"))
+    pq.write_table(pq.read_table(path).drop_columns(["request_source"]), path)
+    run(monkeypatch)
+    assert rows(db, "SELECT count(*), count(request_source) FROM raw.trips") == [(1, 0)]

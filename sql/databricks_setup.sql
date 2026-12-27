@@ -20,7 +20,7 @@ CREATE TABLE IF NOT EXISTS taxi_weather.silver.trips (
     pu_location_id  SMALLINT NOT NULL,
     do_location_id  SMALLINT NOT NULL,
     payment_type    SMALLINT NOT NULL,
-    fare_amount     DECIMAL(10, 2) NOT NULL,
+    fare_amount     DECIMAL(10, 2) COMMENT 'Missing when the source fare is broken',
     tip_amount      DECIMAL(10, 2) NOT NULL,
     tolls_amount    DECIMAL(10, 2) NOT NULL,
     total_amount    DECIMAL(10, 2) NOT NULL
@@ -50,3 +50,7 @@ CREATE TABLE IF NOT EXISTS taxi_weather.silver.loaded_months (
     loaded_at    TIMESTAMP NOT NULL,
     raw_trips    BIGINT NOT NULL COMMENT 'Trips in the source file, bad rows included'
 );
+
+-- The Spark job writes its Parquet files here. dbt owns the tables of this schema.
+CREATE SCHEMA IF NOT EXISTS taxi_weather.gold COMMENT 'Gold: star schema, dashboard table, results';
+CREATE VOLUME IF NOT EXISTS taxi_weather.gold.files COMMENT 'Parquet files for other tools';

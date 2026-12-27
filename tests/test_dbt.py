@@ -121,13 +121,14 @@ def test_one_broken_record_stops_at_the_gate(project, db, build, monkeypatch):
 
 
 REFUND = {"fare_amount": -14.2}
+OTHER = {"fare_amount": 20.0}  # another ride, not a copy of a good one
 BROKEN = {
-    "dropoff_zone_exists": [{"DOLocationID": 999}],
-    "payment_type_exists": [{"payment_type": 9}],
-    "tip_is_possible": [{"tip_amount": -3.0}],
+    "dropoff_zone_exists": [OTHER | {"DOLocationID": 999}],
+    "payment_type_exists": [OTHER | {"payment_type": 9}],
+    "tip_is_possible": [OTHER | {"tip_amount": -3.0}],
     "fare_is_possible": [{"fare_amount": 50000.0}],
-    "passenger_count_missing_only_for_flex_fare": [{"passenger_count": None}],
-    "few_impossible_speeds_or_durations": [{"trip_distance": 90.0}],  # 90 miles in 20 minutes
+    "passenger_count_missing_only_for_flex_fare": [OTHER | {"passenger_count": None}],
+    "few_impossible_speeds_or_durations": [OTHER | {"trip_distance": 90.0}],  # 90 miles in 20 minutes
     "not_too_many_rejected_trips": [REFUND] * 10,
 }
 
@@ -150,3 +151,7 @@ def test_each_check_catches_its_own_problem(project, db, build, monkeypatch):
     load_month(monkeypatch, 11)
     db.execute("UPDATE clean.weather_hourly SET temperature_c = 99 WHERE hour_utc = '2026-11-10 14:00+00'")
     assert build(*GATE) == ["temperature_is_possible"]
+
+    load_month(monkeypatch, 11)
+    db.execute("UPDATE clean.trips SET fare_amount = NULL WHERE pickup_at::date = '2026-11-10'")
+    assert build(*GATE) == ["fare_missing_only_for_flex_fare"]

@@ -49,6 +49,7 @@ TRIP_COLUMNS = {
     "cbd_congestion_fee": "cbd_congestion_fee",
     "request_source": "request_source",
 }
+OPTIONAL = {"request_source"}  # TLC added it in June 2026
 
 
 def parse_args():
@@ -90,12 +91,13 @@ def load_zones(cur):
 def load_raw_trips(cur, parquet, month):
     """Stream the Parquet file into COPY in batches, so memory stays small."""
     empty_partition(cur, "raw.trips", month)
-    columns = ", ".join(TRIP_COLUMNS.values())
+    source_columns = [name for name in TRIP_COLUMNS if name in parquet.schema_arrow.names]
+    columns = ", ".join(TRIP_COLUMNS[name] for name in source_columns)
     no_header = pacsv.WriteOptions(include_header=False)
     partition = f"raw.trips_{month:%Y_%m}"
     cur.execute(f"ALTER TABLE {partition} ALTER source_month SET DEFAULT '{month}'")
     with cur.copy(f"COPY {partition} ({columns}) FROM STDIN WITH (FORMAT csv)") as copy:
-        for batch in parquet.iter_batches(columns=list(TRIP_COLUMNS)):
+        for batch in parquet.iter_batches(columns=source_columns):
             buffer = io.BytesIO()
             pacsv.write_csv(batch, buffer, no_header)
             copy.write(buffer.getvalue())
@@ -134,7 +136,7 @@ def main():
 
     parquet = pq.ParquetFile(trips_path)
     # Stop if TLC added, removed or renamed a column.
-    changed = set(parquet.schema_arrow.names) ^ set(TRIP_COLUMNS)
+    changed = (set(parquet.schema_arrow.names) ^ set(TRIP_COLUMNS)) - OPTIONAL
     if changed:
         log.error("columns differ from raw.trips: %s", sorted(changed))
         raise SystemExit(1)

@@ -5,6 +5,7 @@ with trips as (
         f.pickup_zone_key,
         f.weather_hour_key,
         count(*) as trips,
+        count(f.fare_amount) as trips_with_fare,
         sum(f.fare_amount) as fares,
         sum(f.fare_amount) filter (where f.payment_type_key = 1) as card_fares,
         sum(f.tip_amount) filter (where f.payment_type_key = 1) as card_tips
@@ -26,10 +27,11 @@ select
     w.precipitation_mm,
     w.is_rainy,
     coalesce(t.trips, 0) as trips,
+    coalesce(t.trips_with_fare, 0) as trips_with_fare,
     coalesce(t.fares, 0) as fares,
     coalesce(t.card_fares, 0) as card_fares,
     coalesce(t.card_tips, 0) as card_tips,
-    round(t.fares / t.trips, 2) as avg_fare,
+    round(t.fares / nullif(t.trips_with_fare, 0), 2) as avg_fare,
     round(100 * t.card_tips / t.card_fares, 1) as card_tip_pct
 from {{ ref('dim_weather_hour') }} as w
 cross join {{ ref('dim_zone') }} as z

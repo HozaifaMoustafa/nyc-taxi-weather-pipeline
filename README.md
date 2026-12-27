@@ -4,6 +4,8 @@
 
 **Business question:** how does weather (rain, temperature, wind) change NYC taxi demand, trip length, fares and tips across zones and hours?
 
+**Answer so far** (43.6 million rides, November 2025 to October 2026): in rainy hours there are about **4% more trips** than in dry hours of the same month, weekday and hour, but the 95% range goes from -0.5% to +8.7%, so it could be nothing. In snow there are about **18% fewer** (range -38% to +5%). [How this was measured](docs/notes/week-16.md)
+
 A data-engineering capstone built week by week over a 23-week roadmap.
 
 ## Data sources (free, no API keys)
@@ -68,6 +70,13 @@ cd dbt   # the same star schema, now in the cloud
   && ../.venv/bin/dbt build --profiles-dir . --target databricks --select path:models/marts
 ```
 
+Measure the effect of rain and snow with Spark on Databricks (the months must be in the silver tables), and test the job on your computer (needs Java 17 or newer):
+```bash
+.venv/bin/python src/run_spark_job.py --first-month 2025-11-01 --last-month 2026-10-01
+uv venv --python 3.12 .venv-spark && uv pip install --python .venv-spark -r spark/requirements.txt
+.venv-spark/bin/pytest spark/tests
+```
+
 Run the checks that GitHub runs (Postgres must be up for the database tests):
 ```bash
 uv pip install --python .venv -r requirements-dev.txt
@@ -91,9 +100,10 @@ uv pip install --python .venv -r requirements-dev.txt
 | 12 | Data quality: checks, gate, GitHub alert | done |
 | 13 | Cloud: raw files in Databricks | done |
 | 14 | Data lake: silver tables, CSV vs Parquet | done |
-| 15 | Cloud warehouse: star schema on Databricks | in review |
-| 16-20 | see `docs/progress.md` | planned |
+| 15 | Cloud warehouse: star schema on Databricks | done |
+| 16 | Spark: a full year, rain and snow | in review |
+| 17-20 | see `docs/progress.md` | planned |
 
-Study notes per week: [`docs/notes/`](docs/notes/) (PDF: [Weeks 1-7](docs/notes/pdf/weeks-1-7.pdf), [Week 8](docs/notes/pdf/week-08.pdf), [Week 9](docs/notes/pdf/week-09.pdf), [Week 10](docs/notes/pdf/week-10.pdf), [Week 11](docs/notes/pdf/week-11.pdf), [Week 12](docs/notes/pdf/week-12.pdf), [Week 13](docs/notes/pdf/week-13.pdf), [Week 14](docs/notes/pdf/week-14.pdf), [Week 15](docs/notes/pdf/week-15.pdf))
+Study notes per week: [`docs/notes/`](docs/notes/) (PDF: [Weeks 1-7](docs/notes/pdf/weeks-1-7.pdf), [Week 8](docs/notes/pdf/week-08.pdf), [Week 9](docs/notes/pdf/week-09.pdf), [Week 10](docs/notes/pdf/week-10.pdf), [Week 11](docs/notes/pdf/week-11.pdf), [Week 12](docs/notes/pdf/week-12.pdf), [Week 13](docs/notes/pdf/week-13.pdf), [Week 14](docs/notes/pdf/week-14.pdf), [Week 15](docs/notes/pdf/week-15.pdf), [Week 16](docs/notes/pdf/week-16.pdf))
 
 Progress log and design decisions: [`docs/progress.md`](docs/progress.md)

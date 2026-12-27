@@ -60,11 +60,13 @@ CREATE TABLE IF NOT EXISTS clean.trips (
     pu_location_id  smallint NOT NULL,
     do_location_id  smallint NOT NULL,
     payment_type    smallint NOT NULL,
-    fare_amount     numeric(10, 2) NOT NULL, -- numeric, not float: money must add up exactly
+    fare_amount     numeric(10, 2),          -- numeric: money must add up exactly. Null: broken fare
     tip_amount      numeric(10, 2) NOT NULL,
     tolls_amount    numeric(10, 2) NOT NULL,
     total_amount    numeric(10, 2) NOT NULL
 ) PARTITION BY LIST (source_month);
+
+ALTER TABLE clean.trips ALTER fare_amount DROP NOT NULL;  -- for tables made before Week 16
 
 CREATE INDEX IF NOT EXISTS clean_trips_pickup_hour_idx ON clean.trips (pickup_hour_utc);
 
