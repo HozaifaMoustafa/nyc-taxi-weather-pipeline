@@ -1,0 +1,39 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Start with the answer: study notes, Week 17 | Hozaifa Moustafa</title>
+<link rel="stylesheet" href="../design/style.css"><body>
+<div class="p n" data-sky="1"><img src="../design/mark-night-transparent.svg" style="width:33mm;margin:0 0 7mm -4mm;display:block" alt="Hozaifa Moustafa mark">
+<h1>Start with<br>the answer.</h1><p style="font-size:13.5pt;line-height:1.45;margin:6mm 0 0;color:var(--muted);max-width:86mm">Week 17 of building a data pipeline for New York taxi trips and weather.</p>
+<svg class="path" data-built="17" viewBox="0 0 980 560" style="width:98mm;display:block;margin-top:0"></svg>
+<div class="ft"><span style="color:var(--star);font-weight:600;font-size:10pt">Hozaifa Moustafa</span><span>hozaifamoustafa.vercel.app</span></div></div>
+
+<div class="p"><h2>What a dashboard is for</h2><p>It helps somebody decide something. If nobody would act differently, the chart can go.</p>
+<h3>KPI</h3><p>A number somebody watches. I chose four: rides, rides per day, average fare and card tip.</p>
+<h3>Answer first</h3><p>My page starts with one sentence: rain probably brings 4% more rides, snow probably 18% fewer. The charts to explore come later.</p>
+<p>A newspaper does the same. The headline tells me the news, not “Article about weather”.</p>
+<div class="k"><p style="font:600 15pt/1.35 Fraunces">If people read only five seconds, what should they remember?</p></div></div>
+
+<div class="p"><h2>One question, one chart</h2><table><tr><th>Question</th><th>Chart</th></tr><tr><td style="font-weight:400;white-space:normal">How does it change over time?</td><td>Line</td></tr><tr><td style="font-weight:400;white-space:normal">Which one is the biggest?</td><td>Sorted bars</td></tr><tr><td style="font-weight:400;white-space:normal">What is the number?</td><td>Just the number</td></tr><tr><td style="font-weight:400;white-space:normal">How sure are we?</td><td>Dot with a range</td></tr></table>
+<h3>Start at zero</h3><p>If bars start at 100,000, a small change looks like a disaster.</p>
+<h3>Give colour a job</h3><p>One blue for the data. A second colour only when I compare two things. About 1 in 12 men can’t tell some colours apart, so I also write the names.</p></div>
+
+<div class="p"><h2>One day tells the story</h2><svg class="flow" viewBox="0 0 980 520" font-family="Inter" fill="#13162e"><g id="bars"></g></svg>
+<p>On 23 February 2026, New York was under about 22 cm of snow. A normal day has 119,000 rides. That day had 22,842.</p>
+<h3>Careful with stories</h3><p>One day like this stays in everybody’s head. But one day doesn’t prove what snow does. That’s why the page shows the range beside the story.</p>
+<div class="k"><p>A story makes people <b>look</b>. The range keeps me <b>honest</b>.</p></div></div>
+
+<div class="p"><h2>Two places, two readers</h2><table><tr><td>Public page</td><td>For anyone, on a phone. Holds only totals, no key and no server.</td></tr><tr><td>Databricks</td><td>For a team with accounts. Always shows the current tables.</td></tr></table>
+<h3>Who may see what?</h3><p>I ask this before I publish. Totals per zone are fine. A list of single trips with exact times could point to a person.</p>
+<h3>They must agree</h3><p>If two dashboards show two different numbers, people trust neither. Mine show the same rides, the same fare and the same tip.</p>
+<div class="k"><p>My page refuses to build if its charts don’t <b>add up to the same total</b>.</p></div></div>
+
+<div class="p n" data-sky="2"><h2>Ten questions to test myself</h2><p class="lead">In my own words, without looking back.</p>
+<h3 style="margin-top:12mm">Do I remember it?</h3><ol class="q1"><li><span>1</span>What makes a number a KPI?</li><li><span>2</span>Why should bars start at zero?</li><li><span>3</span>Which chart shows change over time?</li><li><span>4</span>Why show a range beside the answer?</li></ol></div>
+
+<div class="p n" data-sky="3"><h3>Can I use it?</h3><ol><li><span>5</span>A school wants a dashboard. Name three KPIs, and who would act on them.</li><li><span>6</span>A chart has 14 colours. What do I do?</li><li><span>7</span>The dashboard says 119,000 and the report says 121,000. Where do I start?</li><li><span>8</span>May I publish single trips with times and zones? Why?</li></ol>
+<h3 style="margin-top:7mm">Can I defend it?</h3><ol><li><span>9</span>My manager wants the word “probably” removed. What do I say?</li><li><span>10</span>Nobody has opened the dashboard for a month. What do I do?</li></ol></div>
+
+<div class="p n" data-sky="4"><img src="../design/mark-night-transparent.svg" style="width:33mm;margin:62mm 0 6mm -4mm;display:block" alt=""><div><h2>Next: live data with Kafka.</h2><p style="color:var(--muted)" class="last">The code and weekly notes are public:<br><a style="color:var(--feS);text-decoration:none" href="https://github.com/HozaifaMoustafa/nyc-taxi-weather-pipeline/tree/hozaifa/main">github.com/HozaifaMoustafa/<br>nyc-taxi-weather-pipeline</a></p></div></div>
+<script src="../design/pages.js"></script>
+<script>
+const B=[['A normal day',119447,'#13162e'],['23 February',22842,'#2f62b8']];
+document.getElementById('bars').innerHTML=B.map(([n,v,c],i)=>{const y=40+i*230,w=v/119447*860;return `<text x="0" y="${y+20}" font-size="38" fill="#4b4d6b">${n}</text><rect x="0" y="${y+45}" width="${w}" height="60" rx="8" fill="${c}"/><text x="0" y="${y+165}" font-family="Fraunces" font-weight="600" font-size="58" fill="${c}">${v.toLocaleString('en-US')}</text>`}).join('');
+</script></body></html>

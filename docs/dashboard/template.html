@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rain, cabs and fares: NYC taxi trips and weather</title>
+<meta name="description" content="Does weather change how New York takes taxis? A year of yellow taxi rides, hour by hour.">
+<link rel="icon" href="../notes/pdf/design/mark-small-night.svg">
+<style>
+@font-face{font-family:Fraunces;src:url(../notes/pdf/design/fonts/fraunces-latin-wght-normal.woff2);font-weight:100 900;font-display:swap}
+@font-face{font-family:Inter;src:url(../notes/pdf/design/fonts/inter-latin-wght-normal.woff2);font-weight:100 900;font-display:swap}
+:root{color-scheme:dark;--night:#13162e;--deep:#0c0e20;--raised:#1a1e3d;--line:#2a2f57;--star:#f4efe2;--muted:#a3a5c6;--blue:#4f86e0;--soft:#6f9bea;--dune:#d9c7a0}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(var(--deep),var(--night) 60rem) var(--night);color:var(--star);font:400 1rem/1.55 Inter,system-ui,sans-serif;-webkit-text-size-adjust:100%}
+.wrap{max-width:68rem;margin:0 auto;padding:0 clamp(1rem,4vw,2.5rem)}
+header.wrap{padding-top:clamp(1.75rem,5vw,3.5rem)}
+header img{width:4rem;display:block;margin:0 0 1rem -.4rem}
+h1,h2{font-family:Fraunces,Georgia,serif;font-weight:600;line-height:1.08;letter-spacing:-.01em;margin:0;text-wrap:balance}
+h1{font-size:clamp(2.4rem,8vw,4rem)}
+h2{font-size:clamp(1.4rem,3.6vw,1.75rem)}
+p{margin:.6rem 0 0;max-width:62ch}
+.sub{color:var(--muted)}
+a{color:var(--soft);text-underline-offset:.2em}
+:focus-visible{outline:2px solid var(--soft);outline-offset:3px;border-radius:4px}
+section{margin-top:clamp(2.25rem,5vw,3.5rem)}
+.panel{background:var(--raised);border-radius:.75rem;padding:clamp(1rem,3vw,1.75rem)}
+.answer{display:grid;gap:1.25rem 2.5rem;grid-template-columns:minmax(0,1fr)}
+.filters{display:flex;flex-wrap:wrap;gap:.75rem 1rem;align-items:end;margin-top:1rem}
+.filters label{font-size:.875rem;color:var(--muted);display:grid;gap:.3rem;flex:1 1 9rem;max-width:16rem}
+select{font:inherit;color:var(--star);background:var(--raised);border:1px solid var(--line);border-radius:.5rem;min-height:44px;padding:0 .75rem;width:100%}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.25rem 1rem;margin:1.5rem 0 0}
+.tiles div{border-top:2px solid var(--line);padding-top:.7rem}
+.tiles dt{font-size:.875rem;color:var(--muted)}
+.tiles dd{margin:.1rem 0 0;font:600 clamp(1.5rem,5.5vw,2.1rem)/1.15 Fraunces,Georgia,serif}
+.grid{display:grid;gap:1.25rem;margin-top:1.25rem}
+.chart{position:relative;margin-top:1rem}
+.chart svg{display:block;width:100%;height:auto;overflow:visible;touch-action:pan-y}
+svg text{font-family:Inter,system-ui,sans-serif;fill:var(--muted);font-size:12px}
+svg text.v{fill:var(--star);font-weight:600}
+.tip{position:absolute;pointer-events:none;background:var(--deep);border:1px solid var(--line);border-radius:.5rem;padding:.4rem .6rem;font-size:.8125rem;line-height:1.4;white-space:nowrap;opacity:0;transform:translate(-50%,-100%);z-index:2}
+.tip b{display:block;font-weight:600}
+.legend{display:flex;flex-wrap:wrap;gap:.25rem 1.1rem;font-size:.875rem;color:var(--muted);margin-top:.6rem}
+.legend span::before{content:"";display:inline-block;width:1.1rem;height:3px;border-radius:2px;background:var(--c);vertical-align:middle;margin-right:.45rem}
+details{margin-top:1rem;font-size:.875rem}
+summary{cursor:pointer;color:var(--soft);min-height:44px;display:flex;align-items:center}
+.scroll{overflow:auto;max-height:20rem}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:.4rem .6rem;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+th{color:var(--muted);font-weight:500}
+footer{margin-top:4rem;background:var(--raised);padding:2rem 0 2.5rem;font-size:.9375rem;color:var(--muted)}
+footer strong{color:var(--star);font-weight:600}
+@media(min-width:48rem){.answer{grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:center}.tiles{grid-template-columns:repeat(4,minmax(0,1fr))}.two{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header class="wrap">
+  <img src="../notes/pdf/design/mark-night-transparent.svg" alt="">
+  <h1>Rain, cabs and fares.</h1>
+  <p class="sub">Does weather change how New York takes taxis? A year of yellow taxi rides, <span id="period"></span>.</p>
+</header>
+<main class="wrap">
+  <section class="panel answer" aria-labelledby="a">
+    <div>
+      <h2 id="a"></h2>
+      <p id="a-text"></p>
+    </div>
+    <div>
+      <div class="chart" id="c-effect"></div>
+      <p class="sub" style="font-size:.875rem">Change in rides against dry hours of the same month, weekday and hour. The dot is the best answer, the line is where the truth could be (95%).</p>
+    </div>
+  </section>
+
+  <section aria-labelledby="e">
+    <h2 id="e">Explore the year</h2>
+    <div class="filters">
+      <label>Month<select id="month"></select></label>
+      <label>Picked up in<select id="borough"></select></label>
+    </div>
+    <dl class="tiles" id="tiles" aria-live="polite"></dl>
+    <div class="grid">
+      <div class="panel"><h2>Rides per day</h2><p class="sub" id="d-text"></p><div class="chart" id="c-daily"></div><details><summary>Show as a table</summary><div class="scroll" id="t-daily"></div></details></div>
+      <div class="grid two" style="margin-top:0">
+        <div class="panel"><h2>When people ride</h2><p class="sub">Average rides in each hour of the day.</p><div class="legend"><span style="--c:var(--blue)">Monday to Friday</span><span style="--c:var(--dune)">Weekend</span></div><div class="chart" id="c-hour"></div><details><summary>Show as a table</summary><div class="scroll" id="t-hour"></div></details></div>
+        <div class="panel"><h2>Where they start</h2><p class="sub">The ten busiest pickup zones, rides per day.</p><div class="chart" id="c-zone"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="m">
+    <h2 id="m">Why one month is not enough</h2>
+    <p>The same question about rain, asked for every month alone. The answers jump around, and most ranges include “no change”.</p>
+    <div class="chart" id="c-months"></div>
+    <details><summary>Show as a table</summary><div class="scroll" id="t-months"></div></details>
+  </section>
+</main>
+<footer><div class="wrap">
+  <p><strong>Hozaifa Moustafa</strong> built this as a data engineering project. <a href="https://github.com/HozaifaMoustafa/nyc-taxi-weather-pipeline/tree/hozaifa/main">Code and notes</a> · <a href="https://github.com/HozaifaMoustafa/nyc-taxi-weather-pipeline/blob/hozaifa/main/docs/notes/week-16.md">How the effect was measured</a> · <a href="https://hozaifamoustafa.vercel.app">Portfolio</a></p>
+  <p>Data: NYC Taxi and Limousine Commission (yellow taxis only) and Open-Meteo (one point, Central Park). Impossible trips, refunds and double records are left out. Tips are known for card payments only.</p>
+</div></footer>
+<script id="data" type="application/json">__DATA__</script>
+<script>
+const D=JSON.parse(document.getElementById('data').textContent),$=id=>document.getElementById(id);
+const BLUE='#4f86e0',DUNE='#d9c7a0',LINE='#2a2f57',NIGHT='#1a1e3d',MUTED='#a3a5c6';
+const n0=v=>Math.round(v).toLocaleString('en-US'),big=v=>v>=1e6?(v/1e6).toFixed(1)+' million':n0(v);
+const short=v=>v>=1000?(v/1000)+'K':String(v);
+const day=s=>new Date(s+'T12:00:00Z'),fmt=(s,o)=>day(s).toLocaleDateString('en-GB',{timeZone:'UTC',...o});
+const monthName=(m,o={month:'long',year:'numeric'})=>fmt(m+'-01',o),pct=v=>(v>0?'+':v<0?'−':'')+Math.abs(v)+'%';
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+const MONTHS=[...new Set(D.daily.map(r=>r[0].slice(0,7)))],BOROUGHS=['Manhattan','Queens','Brooklyn','Bronx','Staten Island'];
+const isWeekend=s=>[0,6].includes(day(s).getUTCDay());
+const table=(head,rows)=>`<table><thead><tr>${head.map(h=>`<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+// round steps for an axis that starts at 0
+function ticks(max,count=4){const raw=max/count,p=10**Math.floor(Math.log10(raw)),s=[1,2,2.5,5,10].map(k=>k*p).find(k=>k>=raw);return Array.from({length:Math.ceil(max/s-1e-9)+1},(_,i)=>+(i*s).toFixed(6))}
+const svg=(w,h,label,body)=>`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(label)}">${body}</svg><div class="tip"></div>`;
+// one tooltip for every chart: nearest point in x, by mouse, finger or keyboard
+function hover(box,w,points,html,mark){
+  const s=box.querySelector('svg'),tip=box.querySelector('.tip'),cross=box.querySelector('.cross');let at=-1;
+  const show=i=>{at=Math.max(0,Math.min(points.length-1,i));const p=points[at],k=s.clientWidth/w;tip.innerHTML=html(at);tip.style.opacity=1;
+    const half=tip.offsetWidth/2;tip.style.left=Math.max(half,Math.min(s.clientWidth-half,p.x*k))+'px';tip.style.top=(p.y*k-10)+'px';if(cross)cross.innerHTML=mark(p,at)};
+  const hide=()=>{tip.style.opacity=0;if(cross)cross.innerHTML='';at=-1};
+  const near=e=>{const r=s.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*w,y=(e.clientY-r.top)/r.width*w;let best=0,d=1e9;points.forEach((p,i)=>{const q=p.row?Math.abs(p.y-y):Math.abs(p.x-x);if(q<d){d=q;best=i}});show(best)};
+  s.addEventListener('pointermove',near);s.addEventListener('pointerdown',near);s.addEventListener('pointerleave',hide);
+  s.tabIndex=0;s.addEventListener('keydown',e=>{const k={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];if(k){e.preventDefault();show(at<0?0:at+k)}if(e.key==='Escape')hide()});s.addEventListener('blur',hide);
+}
+const width=id=>Math.max(280,Math.round($(id).clientWidth));
+
+function ranges(id,rows,label,lo,hi,step){ // rows: [name, note, change, low, high]
+  const w=width(id),L=rows.length>3?46:0,R=rows.length>3?52:0,top=rows.length>3?8:30,gap=rows.length>3?30:74,X=v=>L+8+(v-lo)/(hi-lo)*(w-L-R-16),h=top+rows.length*gap+26;
+  let b='';for(let v=Math.ceil(lo/step)*step;v<=hi;v+=step)b+=`<path d="M${X(v)} 0V${h-24}" stroke="${v?LINE:MUTED}" stroke-width="${v?1:1.5}"/><text x="${X(v)}" y="${h-6}" text-anchor="middle">${v?pct(v):w<600&&L?'0':'no change'}</text>`;
+  const P=[];rows.forEach(([name,note,m,a,z],i)=>{const y=top+i*gap+(L?12:14);P.push({x:X(m),y,row:1});
+    b+=L?`<text x="0" y="${y+4}">${name}</text><text class="v" x="${w}" y="${y+4}" text-anchor="end">${pct(m)}</text>`:`<text x="0" y="${y-22}" style="font-size:14px" class="v">${name} <tspan style="fill:${MUTED};font-weight:400">${note}</tspan></text><text class="v" x="${X(m)}" y="${y+24}" text-anchor="middle" style="font-size:14px">${pct(m)}</text>`;
+    b+=`<path d="M${X(Math.max(a,lo))} ${y}H${X(Math.min(z,hi))}" stroke="${BLUE}" stroke-width="${L?3:5}" stroke-linecap="round"/><circle cx="${X(m)}" cy="${y}" r="${L?5:8}" fill="${BLUE}" stroke="${NIGHT}" stroke-width="2"/>`});
+  $(id).innerHTML=svg(w,h,label,b);hover($(id),w,P,i=>`<b>${rows[i][0]}: ${pct(rows[i][2])}</b>could be ${pct(rows[i][3])} to ${pct(rows[i][4])}<br>${rows[i][1]}`);
+}
+
+function effect(){
+  const all=k=>D.effect.find(r=>r[0]===k&&r[1]==='all'),[r,s]=[all('rain'),all('snow')],sure=x=>x[4]>0||x[5]<0;
+  const say=x=>`${Math.abs(Math.round(x[3]))}% ${x[3]>0?'more':'fewer'}`;
+  $('a').textContent=`Rain: ${sure(r)?'':'probably '}${say(r)} rides. Snow: ${sure(s)?'':'probably '}${say(s)}.`;
+  $('a-text').textContent=!sure(r)&&!sure(s)?'Neither is certain. Even a full year is not enough to rule out “no change”.':'Ranges that do not touch “no change” are a clear result.';
+  ranges('c-effect',[['Rain',`${r[2]} hours`,...r.slice(3)],['Snow',`${s[2]} hours`,...s.slice(3)]],`Rain ${pct(r[3])}, range ${pct(r[4])} to ${pct(r[5])}. Snow ${pct(s[3])}, range ${pct(s[4])} to ${pct(s[5])}.`,-40,20,20);
+  const m=D.effect.filter(x=>x[0]==='rain'&&x[1]!=='all');
+  ranges('c-months',m.map(x=>[monthName(x[1],{month:'short'}),`${x[2]} hours of rain, ${monthName(x[1])}`,...x.slice(3)]),'Change in rides during rain for each month, with ranges. The table below has the numbers.',-40,65,20);
+  $('t-months').innerHTML=table(['Month','Hours of rain','Change','Lowest','Highest'],m.map(x=>[monthName(x[1]),x[2],pct(x[3]),pct(x[4]),pct(x[5])]));
+}
+
+function daily(rows){
+  const w=width('c-daily'),h=Math.min(300,Math.max(210,w*.34)),L=40,B=24,T=22,t=ticks(Math.max(...rows.map(r=>r[1]))),X=i=>L+4+i*(w-L-12)/(rows.length-1),Y=v=>T+(1-v/t.at(-1))*(h-T-B);
+  let b=t.map(v=>`<path d="M${L} ${Y(v)}H${w}" stroke="${LINE}"/><text x="${L-8}" y="${Y(v)+4}" text-anchor="end">${short(v)}</text>`).join('');
+  const year=rows.length>40,every=year?(w<600?3:1):(w<600?7:3);let k=0;
+  rows.forEach((r,i)=>{if(year?r[0].endsWith('-01'):true){if(k++%every===0)b+=`<text x="${X(i)}" y="${h-4}" text-anchor="${i?'middle':'start'}">${fmt(r[0],year?{month:'short'}:{day:'numeric',month:'short'})}</text>`}});
+  b+=`<path d="M${rows.map((r,i)=>`${X(i).toFixed(1)} ${Y(r[1]).toFixed(1)}`).join('L')}" fill="none" stroke="${BLUE}" stroke-width="${year&&w<600?1.25:2}" stroke-linejoin="round"/>`;
+  const lo=rows.reduce((m,r,i)=>r[1]<rows[m][1]?i:m,0),x=X(lo),left=x>w-150;
+  b+=`<circle cx="${x}" cy="${Y(rows[lo][1])}" r="5" fill="${BLUE}" stroke="${NIGHT}" stroke-width="2"/><text class="v" x="${x+(left?-10:10)}" y="${Y(rows[lo][1])+4}" text-anchor="${left?'end':'start'}">${fmt(rows[lo][0],{day:'numeric',month:'short'})}: ${n0(rows[lo][1])}</text><g class="cross"></g>`;
+  $('c-daily').innerHTML=svg(w,h,`Rides per day. The quietest day was ${fmt(rows[lo][0],{day:'numeric',month:'long',year:'numeric'})} with ${n0(rows[lo][1])} rides.`,b);
+  hover($('c-daily'),w,rows.map((r,i)=>({x:X(i),y:Y(r[1])})),i=>`<b>${n0(rows[i][1])} rides</b>${fmt(rows[i][0],{weekday:'long',day:'numeric',month:'long'})}`,p=>`<path d="M${p.x} ${T}V${h-B}" stroke="${MUTED}"/><circle cx="${p.x}" cy="${p.y}" r="5" fill="${BLUE}" stroke="${NIGHT}" stroke-width="2"/>`);
+  $('d-text').textContent=rows[lo][0]==='2026-02-23'?'The deepest drop is 23 February 2026, a day of heavy snow.':`The quietest day was ${fmt(rows[lo][0],{weekday:'long',day:'numeric',month:'long'})}.`;
+  $('t-daily').innerHTML=table(['Day','Rides'],rows.map(r=>[fmt(r[0],{weekday:'short',day:'numeric',month:'short',year:'numeric'}),n0(r[1])]));
+}
+
+function hours(week,end){
+  const w=width('c-hour'),h=230,L=40,B=24,T=12,t=ticks(Math.max(...week,...end)),X=i=>L+6+i*(w-L-16)/23,Y=v=>T+(1-v/t.at(-1))*(h-T-B),name=i=>i%12?i%12+(i<12?' am':' pm'):i?'noon':'midnight';
+  let b=t.map(v=>`<path d="M${L} ${Y(v)}H${w}" stroke="${LINE}"/><text x="${L-8}" y="${Y(v)+4}" text-anchor="end">${short(v)}</text>`).join('')+[0,6,12,18].map(i=>`<text x="${X(i)}" y="${h-4}" text-anchor="${i?'middle':'start'}">${name(i)}</text>`).join('');
+  [[end,DUNE],[week,BLUE]].forEach(([s,c])=>b+=`<path d="M${s.map((v,i)=>`${X(i).toFixed(1)} ${Y(v).toFixed(1)}`).join('L')}" fill="none" stroke="${c}" stroke-width="2" stroke-linejoin="round"/>`);
+  $('c-hour').innerHTML=svg(w,h,'Average rides per hour of the day, weekdays and weekends. The table below has the numbers.',b+'<g class="cross"></g>');
+  hover($('c-hour'),w,week.map((v,i)=>({x:X(i),y:Math.min(Y(v),Y(end[i]))})),i=>`<b>${name(i)}</b>Monday to Friday: ${n0(week[i])}<br>Weekend: ${n0(end[i])}`,(p,i)=>`<path d="M${p.x} ${T}V${h-B}" stroke="${MUTED}"/>`+[[week,BLUE],[end,DUNE]].map(([s,c])=>`<circle cx="${p.x}" cy="${Y(s[i])}" r="5" fill="${c}" stroke="${NIGHT}" stroke-width="2"/>`).join(''));
+  $('t-hour').innerHTML=table(['Hour','Monday to Friday','Weekend'],week.map((v,i)=>[name(i),n0(v),n0(end[i])]));
+}
+
+function zones(rows){
+  const w=width('c-zone'),g=38,max=rows[0]?.[1]||1,h=rows.length*g,room=64,f=v=>v>=10?n0(v):v.toFixed(1);
+  $('c-zone').innerHTML=svg(w,h,'Busiest pickup zones: '+rows.map(r=>`${r[0]} ${f(r[1])}`).join(', '),rows.map(([z,v],i)=>{const y=i*g,l=Math.max(4,v/max*(w-room)),r=Math.min(4,l/2);return `<text x="0" y="${y+12}" style="fill:#f4efe2;font-size:13px">${esc(z)}</text><path d="M0 ${y+19}h${l-r}a${r} ${r} 0 0 1 ${r} ${r}v${10-2*r}a${r} ${r} 0 0 1 -${r} ${r}h-${l-r}z" fill="${BLUE}"/><text class="v" x="${l+8}" y="${y+28}">${f(v)}</text>`}).join(''));
+}
+
+function render(){
+  const m=$('month').value,b=$('borough').value,keep=(month,borough)=>(!m||month===m)&&(!b||borough===b);
+  const days=[...new Set(D.daily.map(r=>r[0]))].filter(d=>!m||d.startsWith(m)),perDay=new Map(days.map(d=>[d,0]));
+  let fares=0,priced=0,card=0,tips=0;
+  D.daily.forEach(r=>{if(keep(r[0].slice(0,7),r[1])){perDay.set(r[0],perDay.get(r[0])+r[2]);priced+=r[3];fares+=r[4];card+=r[5];tips+=r[6]}});
+  const rows=[...perDay],total=rows.reduce((s,r)=>s+r[1],0),weekendDays=days.filter(isWeekend).length;
+  $('tiles').innerHTML=[['Rides',big(total)],['Rides per day',n0(total/days.length)],['Average fare',priced?'$'+(fares/priced).toFixed(2):'–'],['Card tip, share of fare',card?(100*tips/card).toFixed(1)+'%':'–']].map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
+  daily(rows);
+  const week=Array(24).fill(0),end=Array(24).fill(0);
+  D.hourly.forEach(r=>{if(keep(r[0],r[1]))(r[2]?end:week)[r[3]]+=r[4]});
+  hours(week.map(v=>v/(days.length-weekendDays)),end.map(v=>v/weekendDays));
+  const z=new Map();D.zones.forEach(r=>{if(keep(r[0],r[1]))z.set(r[2],(z.get(r[2])||0)+r[3])});
+  zones([...z].sort((p,q)=>q[1]-p[1]).slice(0,10).map(([k,v])=>[k,v/days.length]));
+}
+$('period').textContent=`${monthName(MONTHS[0])} to ${monthName(MONTHS.at(-1))}`;
+$('month').innerHTML='<option value="">The whole year</option>'+MONTHS.map(m=>`<option value="${m}">${monthName(m)}</option>`).join('');
+$('borough').innerHTML='<option value="">All of New York</option>'+BOROUGHS.map(b=>`<option>${b}</option>`).join('');
+$('month').onchange=$('borough').onchange=render;
+const draw=()=>{effect();render()};draw();document.fonts?.ready.then(draw);
+let last=innerWidth;addEventListener('resize',()=>{if(innerWidth!==last){last=innerWidth;draw()}});
+</script>
+</body>
+</html>
