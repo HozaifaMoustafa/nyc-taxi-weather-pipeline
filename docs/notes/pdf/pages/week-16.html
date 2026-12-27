@@ -1,0 +1,53 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>How sure am I? study notes, Week 16 | Hozaifa Moustafa</title>
+<link rel="stylesheet" href="../design/style.css"><body>
+<div class="p n" data-sky="1"><img src="../design/mark-night-transparent.svg" style="width:33mm;margin:0 0 7mm -4mm;display:block" alt="Hozaifa Moustafa mark">
+<h1>How sure<br>am I?</h1><p style="font-size:13.5pt;line-height:1.45;margin:6mm 0 0;color:var(--muted);max-width:86mm">Week 16 of building a data pipeline for New York taxi trips and weather.</p>
+<svg class="path" data-built="16" viewBox="0 0 980 560" style="width:98mm;display:block;margin-top:0"></svg>
+<div class="ft"><span style="color:var(--star);font-weight:600;font-size:10pt">Hozaifa Moustafa</span><span>hozaifamoustafa.vercel.app</span></div></div>
+
+<div class="p"><h2>What Spark does</h2><p>It splits one big job over many computers. I say what I want, and Spark decides who does which part.</p>
+<h3>Like counting a stadium</h3><p>One person counting 40,000 people takes hours. Give each block to a helper and add up the numbers at the end.</p>
+<h3>It is lazy</h3><p>When I write “filter” or “group”, nothing happens. Spark only makes a plan. The work starts when I ask for a result.</p>
+<h3>The expensive part</h3><p>Sometimes helpers must exchange people first, so that all fans of one club sit together. This is a <b>shuffle</b>. Fewer shuffles, faster job.</p>
+<div class="k"><p>One year: <b>43.6 million rides</b>. My job calculated it 1,001 times in <b>18 seconds</b>.</p></div></div>
+
+<div class="p"><h2>Does rain change taxi trips?</h2><p>A full year, compared with dry hours of the same month, weekday and hour.</p>
+<svg class="flow" viewBox="0 0 980 620" font-family="Inter" fill="#13162e"><g id="ci"></g></svg>
+<p>The dot is my best answer. The line shows where the truth could be.</p>
+<div class="k"><p>Rain: <b>probably a few more</b> trips, but zero is still possible. Snow: <b>probably fewer</b>, but I have only 188 hours of it.</p></div>
+<p class="last">In Week 7, two months told me +10.6%. I’m glad I called it a clue.</p></div>
+
+<div class="p"><h2>Where the range comes from</h2><p>I have only one year. How do I know if it was luck?</p>
+<h3>Play the year again</h3><p>Write each day on a card and put the cards in a bag. Draw 365 times, and put each card back. Some days come twice, some never.</p>
+<p>Calculate the answer for this new year. Do it 1,000 times.</p>
+<table><tr><td>Answers stay close</td><td>I know something</td></tr><tr><td>Answers jump around</td><td>I was lucky or unlucky</td></tr></table>
+<p>The middle 95% of the answers is my range. The method is called a <b>bootstrap</b>.</p>
+<div class="k"><p style="font:600 15pt/1.35 Fraunces">A number without a range is an opinion.</p></div></div>
+
+<div class="p"><h2>Don’t fish for a result</h2><p>My range for rain includes zero. I could now try other limits: 0.3 mm? Only weekends? Without holidays?</p>
+<p>If I try twenty things, one will look exciting by pure chance.</p>
+<h3>So I didn’t</h3><p>I kept the limit I had chosen in Week 7, and I report what came out, even though it’s less exciting.</p>
+<h3>What the range doesn’t know</h3><p>It covers luck in the choice of days. It knows nothing about concerts, strikes or a closed bridge.</p>
+<div class="k"><p>“I don’t know yet, and this is how much I don’t know” is a <b>good answer</b>.</p></div></div>
+
+<div class="p"><h2>The older months were different</h2><p>Three months had worked perfectly. Then I loaded a year.</p>
+<table style="font-size:10.5pt"><tr><th>Month</th><th>Surprise</th></tr><tr><td>Before June</td><td>One column didn’t exist yet</td></tr><tr><td>November</td><td>347,000 rides with a fare below zero, but a normal distance</td></tr><tr><td>May</td><td>15,954 rides recorded twice, in a new way</td></tr></table>
+<h3>How I noticed</h3><p>November lost 13% of its trips in cleaning. The months around it lost 4 to 6%. I had thrown away real rides, because I took them for refunds.</p>
+<h3>What I changed</h3><p>250,000 rides are back, with the fare marked as unknown. And one ride is now one row, however it was paid.</p>
+<div class="k"><p>My alarm was set to 15%, so it <b>would have stayed silent</b>. Now I know a full year, and it rings at 12%.</p></div></div>
+
+<div class="p n" data-sky="2"><h2>Ten questions to test myself</h2><p class="lead">In my own words, without looking back.</p>
+<h3 style="margin-top:12mm">Do I remember it?</h3><ol class="q1"><li><span>1</span>What does Spark do that one computer can’t?</li><li><span>2</span>What does “lazy” mean in Spark?</li><li><span>3</span>What is a shuffle?</li><li><span>4</span>What does a range from −0.5% to +8.7% tell me?</li></ol></div>
+
+<div class="p n" data-sky="3"><h3>Can I use it?</h3><ol><li><span>5</span>My table has 50,000 rows. Do I need Spark?</li><li><span>6</span>Why do I draw whole days, and not single hours?</li><li><span>7</span>A file from last year has one column less. Stop, or load it?</li><li><span>8</span>One month loses twice as many rows as the others. What do I do?</li></ol>
+<h3 style="margin-top:7mm">Can I defend it?</h3><ol><li><span>9</span>My manager asks: “So, yes or no, does rain help us?”</li><li><span>10</span>A colleague tried ten limits and shows me the best one. What do I say?</li></ol></div>
+
+<div class="p n" data-sky="4"><img src="../design/mark-night-transparent.svg" style="width:33mm;margin:62mm 0 6mm -4mm;display:block" alt=""><div><h2>Next: a dashboard anyone can read.</h2><p style="color:var(--muted)" class="last">The code and weekly notes are public:<br><a style="color:var(--feS);text-decoration:none" href="https://github.com/HozaifaMoustafa/nyc-taxi-weather-pipeline/tree/hozaifa/main">github.com/HozaifaMoustafa/<br>nyc-taxi-weather-pipeline</a></p></div></div>
+<script src="../design/pages.js"></script>
+<script>
+// change in percent with its 95% range; the axis runs from -40 to +15
+const X=v=>60+(v+40)*(860/55),C=[['Rain','544 hours',4.1,-0.5,8.7,150,'#2f62b8'],['Snow','188 hours',-18.2,-38.3,4.6,370,'#13162e']];
+document.getElementById('ci').innerHTML=`<path d="M${X(0)} 40V500" stroke="#4b4d6b" stroke-width="3" stroke-dasharray="4 10"/>`
++[-40,-20,0].map(v=>`<text x="${X(v)}" y="555" text-anchor="${v==-40?'start':'middle'}" font-size="34" fill="#4b4d6b">${v?'−'+-v+'%':'no change'}</text>`).join('')
++C.map(([n,h,m,a,b,y,c])=>`<text x="60" y="${y-52}" font-family="Fraunces" font-weight="600" font-size="48">${n} <tspan font-family="Inter" font-weight="400" font-size="34" fill="#4b4d6b">${h}</tspan></text><path d="M${X(a)} ${y+28}H${X(b)}" stroke="${c}" stroke-width="10" stroke-linecap="round"/><circle cx="${X(m)}" cy="${y+28}" r="20" fill="${c}"/><text x="${X(m)}" y="${y+88}" text-anchor="middle" font-weight="650" font-size="38" fill="${c}">${m>0?'+':'−'}${Math.abs(m)}%</text>`).join('');
+</script></body></html>

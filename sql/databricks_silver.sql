@@ -1,21 +1,10 @@
 -- Bronze files -> silver tables for one month. Run by src/build_silver.py.
 -- REPLACE WHERE swaps the month in one step: a rerun gives the same result, and nobody
--- ever sees half a month. The cleaning rules are those of sql/clean_trips.sql.
+-- ever sees half a month. The cleaning rules are explained in sql/clean_trips.sql: change both
+-- files together.
 
 INSERT INTO taxi_weather.silver.trips
 REPLACE WHERE source_month = :month
-WITH good AS (
-    SELECT *, to_utc_timestamp(date_trunc('HOUR', tpep_pickup_datetime), 'America/New_York') AS first_utc
-    FROM parquet.`/Volumes/taxi_weather/raw/files/yellow`
-    WHERE year = year(:month)
-      AND month = month(:month)
-      AND tpep_pickup_datetime >= :month
-      AND tpep_pickup_datetime <  add_months(:month, 1)
-      AND tpep_dropoff_datetime > tpep_pickup_datetime
-      AND trip_distance > 0
-      AND trip_distance < 100
-      AND fare_amount > 0
-)
 SELECT :month,
        VendorID,
        tpep_pickup_datetime,
@@ -32,23 +21,29 @@ SELECT :month,
        PULocationID,
        DOLocationID,
        payment_type,
-       fare_amount,
+       CASE WHEN fare_amount > 0 THEN fare_amount END,
        tip_amount,
        tolls_amount,
        total_amount
-FROM good
-WHERE payment_type = 0
-   OR NOT EXISTS (
-       SELECT 1 FROM good AS flex
-       WHERE flex.payment_type = 0
-         AND flex.VendorID = good.VendorID
-         AND flex.tpep_pickup_datetime = good.tpep_pickup_datetime
-         AND flex.tpep_dropoff_datetime = good.tpep_dropoff_datetime
-         AND flex.PULocationID = good.PULocationID
-         AND flex.DOLocationID = good.DOLocationID
-         AND flex.trip_distance = good.trip_distance
-         AND flex.fare_amount = good.fare_amount
-   );
+FROM (
+    SELECT *,
+           to_utc_timestamp(date_trunc('HOUR', tpep_pickup_datetime), 'America/New_York') AS first_utc,
+           row_number() OVER (
+               PARTITION BY VendorID, tpep_pickup_datetime, tpep_dropoff_datetime, PULocationID, DOLocationID,
+                            trip_distance, fare_amount
+               ORDER BY CASE WHEN payment_type = 0 THEN 0 ELSE 1 END, tip_amount DESC, total_amount DESC
+           ) AS copy
+    FROM parquet.`/Volumes/taxi_weather/raw/files/yellow`
+    WHERE year = year(:month)
+      AND month = month(:month)
+      AND tpep_pickup_datetime >= :month
+      AND tpep_pickup_datetime <  add_months(:month, 1)
+      AND tpep_dropoff_datetime > tpep_pickup_datetime
+      AND trip_distance > 0
+      AND trip_distance < 100
+      AND (fare_amount > 0 OR (payment_type = 0 AND total_amount > 0))
+) AS good
+WHERE copy = 1;
 
 INSERT INTO taxi_weather.silver.weather_hourly
 REPLACE WHERE source_month = :month

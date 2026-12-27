@@ -256,3 +256,28 @@ Without the weekends of 4 July and Labor Day: July +1.0%, September -2.9%, all +
 - **Deadlock found:** a dbt test failed once in many runs. dbt rebuilt two views at the same time while a third view read both. `stg_load_summary` is now a table, and a test checks that no view reads another view.
 - GitHub cannot reach Databricks, so CI only checks that the models can be read for that target. The SQL itself is tested by running it there.
 - **The upload broke after changing a library version.** The older `databricks-sdk` sends big files in parts through signed links to another server, which our network does not allow, and it does not fall back. `upload_raw.py` now uses the documented Files API with one request per file: simpler, faster (6 seconds instead of 17), and without signed links. The fake in the tests did not notice the change; the Airflow run did.
+
+## Week 16: Spark and a full year (2026-12-27)
+**Built:** November 2025 to October 2026 in Databricks (46,431,943 source rows, 43,598,300 clean rides). `spark/rain_effect.py` runs there as a serverless job, sent by `src/run_spark_job.py`: hourly demand per zone as Parquet (`/Volumes/taxi_weather/gold/files/hourly_zone_demand/`, one folder per month) and the table `gold.weather_effect`.
+
+**Answer to the project question, full year:**
+| Weather | Hours | Change in trips | 95% range |
+|---|---:|---:|---|
+| Rain, 0.5 mm an hour or more | 544 | +4.1% | -0.5% to +8.7% |
+| Snow | 188 | -18.2% | -38.3% to +4.6% |
+
+Compared with dry hours (under 0.1 mm) of the same month, weekday and hour; the range comes from 1,000 random selections of days. Neither range excludes zero. This replaces the earlier numbers (+10.6%, +10.1%, +4.0%), which had no range.
+
+**Cleaning rules changed (both systems):**
+- One row per ride, whatever the payment type. In one week of May 2026, 15,954 rides are in the source twice as flex fare.
+- Flex fare rides with a fare of zero or less but a positive total stay, with an unknown fare (259,615 in the year, 249,694 of them in November 2025). About 78,000 more in November have a total that is not positive either; they are still left out.
+- July, August and September now have 3,289,680, 3,079,347 and 3,558,079 clean trips.
+
+**Verified:** all 12 months pass 16 checks; every ride has its own key; mart, Parquet files and fact table have the same number of trips. For five months, including November and May, the numbers and sums in Postgres and Databricks are identical. The Spark tests invent a month with a known effect and check that the job finds it.
+
+**Decisions / findings:**
+- `request_source` exists only since June 2026, so `load.py` accepts files without it.
+- The limit for rejected trips is now 12% (was 15%): normal is 4 to 8% over the year, and November would have passed the old limit with 13%.
+- The mart has a new column `trips_with_fare`, because the average fare must not count rides with an unknown fare.
+- The full year is only in Databricks. Postgres keeps a few months for tests and comparison.
+- The Spark job is not part of the monthly DAG: it answers a question about a year and is started by hand.

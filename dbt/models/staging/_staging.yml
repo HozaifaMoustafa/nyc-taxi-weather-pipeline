@@ -7,6 +7,9 @@ models:
       - always_true:
           name: passenger_count_missing_only_for_flex_fare
           arguments: {rule: "passenger_count is not null or payment_type_key = 0"}
+      - always_true:
+          name: fare_missing_only_for_flex_fare
+          arguments: {rule: "fare_amount is not null or payment_type_key = 0"}
       - share_at_most:
           name: few_impossible_speeds_or_durations
           arguments:
@@ -52,4 +55,4 @@ models:
     data_tests:
       - always_true: {name: every_weather_hour_arrived, arguments: {rule: "weather_hours = hours_in_month"}}
       - always_true: {name: every_day_has_trips, arguments: {rule: "days_with_trips = days_in_month"}}
-      - always_true: {name: not_too_many_rejected_trips, arguments: {rule: "rejected_pct <= 15"}}  # normal is 7 to 8
+      - always_true: {name: not_too_many_rejected_trips, arguments: {rule: "rejected_pct <= 12"}}  # normal is 4 to 8

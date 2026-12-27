@@ -1,0 +1,3 @@
+# Only for the tests of the Spark job. On Databricks, Spark is already there.
+pyspark==4.2.0
+pytest==9.2.0

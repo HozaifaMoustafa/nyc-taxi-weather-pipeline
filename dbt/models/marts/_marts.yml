@@ -20,6 +20,8 @@ models:
       - name: payment_type_key
         data_tests:
           - relationships: {arguments: {to: ref('dim_payment_type'), field: payment_type_key}}
+      - name: fare_amount
+        description: Missing for flex fare rides with a broken fare, mostly in November 2025.
       - name: tip_amount
         description: Cash tips are not recorded. Use card trips for tip questions.
       - name: built_at
@@ -56,5 +58,5 @@ models:
   - name: mart_hourly_demand_weather
     description: >
       One row per pickup zone and hour, including hours with 0 trips.
-      To combine rows, add up trips, fares and card_tips first and divide after:
+      To combine rows, add up first and divide after (fares by trips_with_fare):
       an average of averages is wrong.
