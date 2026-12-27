@@ -3,13 +3,16 @@
 -- Incremental: a normal run rebuilds only the months that src/load.py loaded after we
 -- last built them. delete+insert on source_month replaces the whole month, so a trip
 -- that disappeared from the source also disappears here.
+--
+-- indexes is for Postgres and liquid_clustered_by for Databricks; each ignores the other.
 -- dbt cannot see a ref inside an if, so it is named here too.
 -- depends_on: {{ ref('stg_loaded_months') }}
 {{ config(
     materialized='incremental',
     incremental_strategy='delete+insert',
     unique_key='source_month',
-    indexes=[{'columns': ['source_month']}, {'columns': ['weather_hour_key']}]
+    indexes=[{'columns': ['source_month']}, {'columns': ['weather_hour_key']}],
+    liquid_clustered_by=['pickup_date_key', 'pickup_zone_key']
 ) }}
 
 select
@@ -17,8 +20,8 @@ select
         '|', vendor_id, pickup_at, dropoff_at, pickup_zone_key, dropoff_zone_key,
         trip_distance, fare_amount, total_amount
     )) as trip_key,
-    to_char(pickup_at, 'YYYYMMDD')::int as pickup_date_key,
-    to_char(pickup_hour_utc at time zone 'UTC', 'YYYYMMDDHH24')::int as weather_hour_key,
+    {{ date_key('pickup_at') }} as pickup_date_key,
+    {{ utc_hour_key('pickup_hour_utc') }} as weather_hour_key,
     pickup_zone_key,
     dropoff_zone_key,
     payment_type_key,
@@ -27,13 +30,13 @@ select
     dropoff_at,
     passenger_count,
     trip_distance,
-    round(extract(epoch from dropoff_at - pickup_at) / 60, 2) as duration_minutes,
+    round({{ seconds_between('pickup_at', 'dropoff_at') }} / 60.0, 2) as duration_minutes,
     fare_amount,
     tip_amount,
     tolls_amount,
     total_amount,
     source_month,
-    now() as built_at
+    current_timestamp as built_at
 from {{ ref('stg_trips') }}
 
 {% if is_incremental() %}

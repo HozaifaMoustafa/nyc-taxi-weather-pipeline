@@ -4,4 +4,5 @@ httpx==0.29.0
 tenacity==9.2.1
 dbt-core==1.12.8
 dbt-postgres==1.11.0
-databricks-sdk==0.180.0
+databricks-sdk==0.157.0  # dbt-databricks needs a version below 0.158
+dbt-databricks==1.13.2

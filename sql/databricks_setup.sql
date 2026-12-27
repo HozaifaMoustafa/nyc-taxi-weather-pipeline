@@ -43,3 +43,10 @@ CREATE TABLE IF NOT EXISTS taxi_weather.silver.zones (
     zone         STRING,
     service_zone STRING
 );
+
+-- When each month was loaded. dbt uses it to find the months that changed.
+CREATE TABLE IF NOT EXISTS taxi_weather.silver.loaded_months (
+    source_month DATE NOT NULL,
+    loaded_at    TIMESTAMP NOT NULL,
+    raw_trips    BIGINT NOT NULL COMMENT 'Trips in the source file, bad rows included'
+);

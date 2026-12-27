@@ -11,8 +11,8 @@ models:
           name: few_impossible_speeds_or_durations
           arguments:
             condition: >
-              dropoff_at - pickup_at > interval '24 hours'
-              or trip_distance > 100 * extract(epoch from dropoff_at - pickup_at) / 3600
+              {{ seconds_between('pickup_at', 'dropoff_at') }} > 24 * 3600
+              or trip_distance > 100 * {{ seconds_between('pickup_at', 'dropoff_at') }} / 3600
             max_pct: 0.1  # normal is about 0.02
     columns:
       - name: pickup_zone_key

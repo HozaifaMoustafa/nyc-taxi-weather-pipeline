@@ -47,6 +47,7 @@ services:
       # Empty means: the step that uploads to Databricks is skipped.
       DATABRICKS_HOST: ${DATABRICKS_HOST:-}
       DATABRICKS_TOKEN: ${DATABRICKS_TOKEN:-}
+      DATABRICKS_HTTP_PATH: ${DATABRICKS_HTTP_PATH:-}
       # Empty means: no GitHub issue after a failure, only the log.
       GITHUB_ALERT_REPO: ${GITHUB_ALERT_REPO:-}
       GITHUB_ALERT_TOKEN: ${GITHUB_ALERT_TOKEN:-}

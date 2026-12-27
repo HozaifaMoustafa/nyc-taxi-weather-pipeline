@@ -1,13 +1,19 @@
-# The tables dbt reads but does not build. src/load.py fills them.
+# The tables dbt reads but does not build.
+# Postgres: src/load.py fills the schemas raw and clean.
+# Databricks: src/build_silver.py fills the schema silver, which plays both roles.
 sources:
   - name: raw
+    schema: "{{ 'silver' if target.type == 'databricks' else 'raw' }}"
     tables:
-      - name: trips
-        description: What TLC sent, bad rows included.
       - name: zones
+      - name: trips
+        description: What TLC sent, bad rows included. Postgres only.
       - name: weather
-        description: One row per loaded month. loaded_at tells dbt which months are new.
+        description: One row per loaded month. Postgres only.
+      - name: loaded_months
+        description: One row per loaded month. Databricks only.
   - name: clean
+    schema: "{{ 'silver' if target.type == 'databricks' else 'clean' }}"
     tables:
       - name: trips
       - name: weather_hourly

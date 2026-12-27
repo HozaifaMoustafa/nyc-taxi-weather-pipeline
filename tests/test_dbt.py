@@ -28,6 +28,39 @@ def build(project, monkeypatch, tmp_path_factory):
     return run
 
 
+def test_models_can_be_read_for_databricks(monkeypatch, tmp_path):
+    """No connection needed: finds broken macros and references before the cloud does."""
+    monkeypatch.setenv("DBT_TARGET_PATH", str(tmp_path / "target"))
+    monkeypatch.setenv("DBT_LOG_PATH", str(tmp_path / "logs"))
+    for name in ("POSTGRES_USER", "POSTGRES_PASSWORD", "POSTGRES_DB"):
+        monkeypatch.setenv(name, "unused")
+    monkeypatch.setenv("DATABRICKS_HOST", "https://example.cloud.databricks.com")
+    monkeypatch.setenv("DATABRICKS_HTTP_PATH", "/sql/1.0/warehouses/unused")
+    monkeypatch.setenv("DATABRICKS_TOKEN", "unused")
+    folder = str(REPO / "dbt")
+    where = ["--target", "databricks", "--project-dir", folder, "--profiles-dir", folder]
+    result = dbtRunner().invoke(["--quiet", "parse", *where])
+    assert result.success, result.exception
+    sources = {source.relation_name for source in result.result.sources.values()}
+    assert "`taxi_weather`.`silver`.`trips`" in sources
+
+
+def test_no_view_reads_another_view(project, db, build, monkeypatch):
+    """On Postgres, dbt can deadlock when it rebuilds two views below the same view."""
+    write_trips(project, full_month())
+    load_month(monkeypatch, 11)
+    assert build() == []
+    query = """
+        SELECT DISTINCT top.relname, below.relname
+        FROM pg_depend d
+        JOIN pg_rewrite r ON r.oid = d.objid
+        JOIN pg_class top ON top.oid = r.ev_class
+        JOIN pg_class below ON below.oid = d.refobjid AND below.oid <> top.oid
+        WHERE below.relkind = 'v' AND top.relnamespace = 'analytics_staging'::regnamespace
+    """
+    assert db.execute(query).fetchall() == []
+
+
 def load_month(monkeypatch, month):
     monkeypatch.setattr("sys.argv", ["load.py", "--year", "2026", "--month", str(month)])
     load.main()

@@ -43,11 +43,21 @@ def raw_files(year, month):
 
 
 def upload(client, file):
-    """Upload one file, then ask Databricks how big it is: half a file must not pass."""
+    """Upload one file, then ask Databricks how big it is: half a file must not pass.
+
+    One request to the documented Files API, which takes up to 5 GB. client.files.upload would
+    send a big file in parts, through signed links to another server.
+    """
     local, remote = LOCAL / file, f"{VOLUME}/{file.as_posix()}"
     size = local.stat().st_size
     with local.open("rb") as content:
-        client.files.upload(remote, content, overwrite=True)
+        client.api_client.do(
+            "PUT",
+            f"/api/2.0/fs/files{remote}",
+            query={"overwrite": "true"},
+            headers={"Content-Type": "application/octet-stream"},
+            data=content,
+        )
     arrived = client.files.get_metadata(remote).content_length
     if arrived != size:
         raise RuntimeError(f"{remote} has {arrived} bytes, expected {size}")

@@ -18,10 +18,10 @@ log = logging.getLogger(__name__)
 DBT_TARGET = Path("/tmp/dbt")
 
 
-def failed_checks(month):
+def failed_checks(month, task_id):
     """The dbt checks that failed, with the number of bad rows."""
     try:
-        results = json.loads((DBT_TARGET / month / "run_results.json").read_text())["results"]
+        results = json.loads((DBT_TARGET / month / task_id / "run_results.json").read_text())["results"]
     except (OSError, ValueError, KeyError):
         return []
     bad = [r for r in results if r["status"] in ("fail", "error")]
@@ -31,10 +31,10 @@ def failed_checks(month):
 
 def build_issue(task_id, month, run_id):
     lines = [f"The task `{task_id}` failed for the data of **{month}**.", ""]
-    checks = failed_checks(month) if task_id in ("check_data", "dbt_build") else []
+    checks = failed_checks(month, task_id)
     if checks:
         lines += ["Failed checks:", *[f"- `{check}`" for check in checks], ""]
-    if task_id == "check_data":
+    if task_id.startswith("check_data"):
         lines += ["The star schema and the dashboard table still have the last good data.", ""]
     lines += [
         "What to do: read the task log in Airflow and fix the cause. Then clear the run from the step",

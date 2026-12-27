@@ -33,7 +33,7 @@ select
     round(100 * t.card_tips / t.card_fares, 1) as card_tip_pct
 from {{ ref('dim_weather_hour') }} as w
 cross join {{ ref('dim_zone') }} as z
-inner join {{ ref('dim_date') }} as d on d.full_date = w.hour_local::date
+inner join {{ ref('dim_date') }} as d on d.full_date = cast(w.hour_local as date)
 left join trips as t
     on t.weather_hour_key = w.weather_hour_key
     and t.pickup_zone_key = z.zone_key

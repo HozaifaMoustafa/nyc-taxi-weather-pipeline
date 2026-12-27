@@ -33,12 +33,13 @@ def github(monkeypatch):
 @pytest.fixture
 def dbt_results(monkeypatch, tmp_path):
     monkeypatch.setattr(alerts, "DBT_TARGET", tmp_path)
-    (tmp_path / "2026-09").mkdir()
+    folder = tmp_path / "2026-09" / "check_data"
+    folder.mkdir(parents=True)
     results = [
         {"unique_id": "test.taxi_weather.pickup_zone_exists.abc", "status": "fail", "failures": 3},
         {"unique_id": "test.taxi_weather.tip_is_possible.def", "status": "pass", "failures": 0},
     ]
-    (tmp_path / "2026-09" / "run_results.json").write_text(json.dumps({"results": results}))
+    (folder / "run_results.json").write_text(json.dumps({"results": results}))
 
 
 def test_issue_names_the_failed_check(dbt_results):

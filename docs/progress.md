@@ -236,3 +236,23 @@ Without the weekends of 4 July and Labor Day: July +1.0%, September -2.9%, all +
 - `silver.trips` uses `CLUSTER BY (pickup_at)` instead of partitions; monthly partitions would be small.
 - **The hour that happens twice:** for 1 am on 1 November Postgres gives 06:00 UTC and Databricks 05:00. The SQL takes the second hour in both, so the weather join is the same.
 - The cleaning rules now exist twice, in `sql/clean_trips.sql` and `sql/databricks_silver.sql`. Change both together until the project uses only one system.
+
+## Week 15: Cloud data warehouse (2026-12-27)
+**Built:** the dbt project now builds the star schema on both systems: `dbt build` (Postgres) and `dbt build --target databricks` (catalog `taxi_weather`, schema `gold`). `dbt/macros/dialects.sql` holds the differences. New Airflow steps `check_data_cloud` and `dbt_build_cloud`; the pool `cloud` lets one task at a time write to Databricks.
+
+**Verified:** on Databricks all 15 checks and all 22 mart steps pass. Trips, sums, the mart, the dates and a checksum of all 9,924,303 trip keys equal Postgres. Building the fact table takes 17 seconds, and 5 when nothing changed. The Airflow run for September is green in all nine steps, on both systems.
+
+**Data read, measured by Databricks (query history):**
+| Question | Before | After |
+|---|---:|---:|
+| One zone on one day: shuffled copy, then clustered by date and zone | 38.2 MB, 24 files | 5.2 MB, 1 file |
+| Average fare: all columns, then one column | 343.4 MB | 14.8 MB |
+| Trips by zone: fact table, then mart | 4.7 MB | 0.7 MB |
+
+**Decisions / findings:**
+- dbt Core 1.12 stays. Version 2 supports Databricks, but the project and its tests also need Postgres.
+- `databricks-sdk` is held below 0.158 because `dbt-databricks` needs that.
+- New table `silver.loaded_months` tells dbt which months are new, like `raw.weather.loaded_at` in Postgres.
+- **Deadlock found:** a dbt test failed once in many runs. dbt rebuilt two views at the same time while a third view read both. `stg_load_summary` is now a table, and a test checks that no view reads another view.
+- GitHub cannot reach Databricks, so CI only checks that the models can be read for that target. The SQL itself is tested by running it there.
+- **The upload broke after changing a library version.** The older `databricks-sdk` sends big files in parts through signed links to another server, which our network does not allow, and it does not fall back. `upload_raw.py` now uses the documented Files API with one request per file: simpler, faster (6 seconds instead of 17), and without signed links. The fake in the tests did not notice the change; the Airflow run did.
