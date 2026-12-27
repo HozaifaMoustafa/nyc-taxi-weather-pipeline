@@ -24,6 +24,8 @@ def test_order_of_the_tasks(dag):
         "extract_weather": set(),
         "upload_raw": {"download_trips", "extract_weather"},
         "build_silver": {"upload_raw"},
+        "check_data_cloud": {"build_silver"},
+        "dbt_build_cloud": {"check_data_cloud"},
         "load": {"download_trips", "extract_weather"},
         "check_data": {"load"},
         "dbt_build": {"check_data"},
@@ -40,7 +42,7 @@ def test_steps_on_other_servers_can_wait_longer_than_a_day(dag):
 
 def test_bad_data_is_not_retried(dag):
     """Waiting does not repair data, so the alert goes out at once."""
-    assert dag.get_task("check_data").retries == 0
+    assert dag.get_task("check_data").retries == dag.get_task("check_data_cloud").retries == 0
 
 
 def test_every_task_has_a_time_limit_and_an_alert(dag):
@@ -51,6 +53,8 @@ def test_warehouse_tasks_share_the_one_slot_pool(dag):
     """fact_trips can miss a month if dbt runs while that month is loading."""
     for name in ("load", "check_data", "dbt_build"):
         assert dag.get_task(name).pool == "warehouse"
+    for name in ("build_silver", "check_data_cloud", "dbt_build_cloud"):
+        assert dag.get_task(name).pool == "cloud"
 
 
 @pytest.mark.parametrize(

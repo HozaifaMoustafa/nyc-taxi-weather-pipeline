@@ -74,3 +74,10 @@ INSERT OVERWRITE taxi_weather.silver.zones
 SELECT LocationID, Borough, Zone, service_zone
 FROM read_files('/Volumes/taxi_weather/raw/files/zones', format => 'csv', header => true,
     schema => 'LocationID SMALLINT, Borough STRING, Zone STRING, service_zone STRING');
+
+-- Last, so that dbt sees the month only when everything above is in place.
+INSERT INTO taxi_weather.silver.loaded_months
+REPLACE WHERE source_month = :month
+SELECT :month, current_timestamp(), count(*)
+FROM parquet.`/Volumes/taxi_weather/raw/files/yellow`
+WHERE year = year(:month) AND month = month(:month);

@@ -40,7 +40,7 @@ def test_silver_replaces_only_the_asked_month(warehouse):
     build_silver.main()
     assert {month for _, month in warehouse.calls} == {date(2026, 9, 1)}
     monthly = [s for s, _ in warehouse.calls if s.startswith("INSERT INTO")]
-    assert len(monthly) == 2
+    assert len(monthly) == 3
     assert all("REPLACE WHERE source_month = :month" in s for s in monthly)
 
 

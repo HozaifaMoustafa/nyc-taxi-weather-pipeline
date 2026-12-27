@@ -12,10 +12,10 @@ class FakeFiles:
     def __init__(self):
         self.stored, self.lose_bytes = {}, 0
 
-    def upload(self, path, content, overwrite):
-        assert overwrite
-        data = content.read()
-        self.stored[path] = data[: len(data) - self.lose_bytes]
+    def do(self, method, path, query, headers, data):
+        assert (method, query) == ("PUT", {"overwrite": "true"})
+        content = data.read()
+        self.stored[path.removeprefix("/api/2.0/fs/files")] = content[: len(content) - self.lose_bytes]
 
     def get_metadata(self, path):
         return SimpleNamespace(content_length=len(self.stored[path]))
@@ -24,7 +24,7 @@ class FakeFiles:
 @pytest.fixture
 def cloud(monkeypatch, tmp_path):
     files = FakeFiles()
-    monkeypatch.setattr(upload_raw, "WorkspaceClient", lambda: SimpleNamespace(files=files))
+    monkeypatch.setattr(upload_raw, "WorkspaceClient", lambda: SimpleNamespace(files=files, api_client=files))
     monkeypatch.setenv("DATABRICKS_HOST", "https://example.com")
     monkeypatch.setattr("sys.argv", ["upload_raw.py", "--year", "2026", "--month", "9"])
     monkeypatch.chdir(tmp_path)

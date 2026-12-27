@@ -22,4 +22,5 @@ PY
 airflow db migrate
 # One slot: a load and a dbt build must never run at the same time.
 airflow pools set warehouse 1 "Tasks that write to the warehouse, one at a time"
+airflow pools set cloud 1 "Tasks that write to Databricks, one at a time"
 exec airflow standalone

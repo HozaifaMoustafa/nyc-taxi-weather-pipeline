@@ -60,7 +60,8 @@ with DAG(
         "append_env": True,
         "env": {
             "DATA_MONTH": "{{ data_month(dag_run, params) }}",
-            "DBT_TARGET_PATH": "/tmp/dbt/{{ data_month(dag_run, params) }}",  # alerts.py reads it
+            # alerts.py reads the results from here. Every task has its own folder.
+            "DBT_TARGET_PATH": "/tmp/dbt/{{ data_month(dag_run, params) }}/{{ task.task_id }}",
         },
         "on_failure_callback": alert,
     },
@@ -87,9 +88,23 @@ with DAG(
     build_silver = BashOperator(
         task_id="build_silver",
         bash_command=f"{PYTHON} src/build_silver.py --year {YEAR} --month {MONTH}",
+        pool="cloud",
         **PATIENT,
     )
-    # The warehouse pool has one slot, so two of these tasks never run at the same time.
+    check_data_cloud = BashOperator(
+        task_id="check_data_cloud",
+        bash_command=f"{DBT_BUILD} --target databricks --select path:seeds path:models/staging",
+        pool="cloud",
+        retries=0,
+    )
+    dbt_build_cloud = BashOperator(
+        task_id="dbt_build_cloud",
+        bash_command=f"{DBT_BUILD} --target databricks --select path:models/marts",
+        pool="cloud",
+        retries=1,
+    )
+    # The pools warehouse (Postgres) and cloud (Databricks) have one slot each, so two tasks
+    # that write to the same system never run at the same time.
     load = BashOperator(
         task_id="load",
         bash_command=f"{PYTHON} src/load.py --year {YEAR} --month {MONTH}",
@@ -110,5 +125,5 @@ with DAG(
     )
 
     downloads = [download_trips, extract_weather]
-    downloads >> upload_raw >> build_silver
+    downloads >> upload_raw >> build_silver >> check_data_cloud >> dbt_build_cloud
     downloads >> load >> check_data >> dbt_build

@@ -1,0 +1,46 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Read less: study notes, Week 15 | Hozaifa Moustafa</title>
+<link rel="stylesheet" href="../design/style.css"><body>
+<div class="p n" data-sky="1"><img src="../design/mark-night-transparent.svg" style="width:33mm;margin:0 0 7mm -4mm;display:block" alt="Hozaifa Moustafa mark">
+<h1>Pay for<br>what you read.</h1><p style="font-size:13.5pt;line-height:1.45;margin:6mm 0 0;color:var(--muted);max-width:86mm">Week 15 of building a data pipeline for New York taxi trips and weather.</p>
+<svg class="path" data-built="15" viewBox="0 0 980 560" style="width:98mm;display:block;margin-top:0"></svg>
+<div class="ft"><span style="color:var(--star);font-weight:600;font-size:10pt">Hozaifa Moustafa</span><span>hozaifamoustafa.vercel.app</span></div></div>
+
+<div class="p"><h2>What a warehouse is</h2><p>A database made for questions over millions of rows.</p>
+<h3>Two separate parts</h3><p>The data lies on cheap storage all the time. The engine starts when I ask, and sleeps when I stop.</p>
+<p>It’s like a library that is always there, and a librarian I pay by the minute.</p>
+<h3>So the question changes</h3><p>On my laptop I ask: is it fast? In the cloud I also ask: <b>how much does it have to read?</b></p>
+<div class="k"><p>My star schema is now in both places, built by the <b>same dbt project</b>. All 9.9 million rides have the same key in both.</p></div></div>
+
+<div class="p"><h2>Three ways to read less</h2><h3 style="margin-top:0">Ask for fewer columns</h3><div class="big" style="margin-bottom:2mm"><div><strong>343 MB</strong>every column</div><div><strong>15 MB</strong>only the fare</div></div>
+<h3>Keep neighbours together</h3><p>JFK trips on one day, first shuffled, then sorted by day and zone:</p><div class="big" style="margin-bottom:2mm"><div><strong>38 MB</strong>24 files opened</div><div><strong>5 MB</strong>1 file opened</div></div>
+<h3>Prepare the answer</h3><div class="big" style="margin-bottom:0"><div><strong>4.7 MB</strong>from all trips</div><div><strong>0.7 MB</strong>from the small mart</div></div></div>
+
+<div class="p"><h2>Why sorting helps</h2><p>Imagine a kitchen where spoons are in every drawer. To count them, I open all the drawers.</p><p>Now put all spoons in one drawer. I open one and I’m done.</p>
+<h3>Clustering</h3><p>The table keeps trips of the same day and zone in the same files. Each file has a label: “these days, these zones”. The engine reads the labels and skips the rest.</p>
+<pre>liquid_clustered_by =
+  [<i>'pickup_date_key'</i>,
+   <i>'pickup_zone_key'</i>]</pre>
+<h3>Choose by the questions</h3><p class="last">I sort by what people filter on. Sorting by the tip would help nobody.</p></div>
+
+<div class="p"><h2>One project, two dialects</h2><p>Postgres and Databricks both speak SQL, but with different accents. This is the same date as a number:</p>
+<table style="font-size:10.3pt"><tr><td>Postgres</td><td>to_char(day, 'YYYYMMDD')</td></tr><tr><td>Databricks</td><td>date_format(day, 'yyyyMMdd')</td></tr></table>
+<h3>Bad idea</h3><p>Copy the whole project and change it. After a month, the two copies disagree.</p>
+<h3>Better</h3><p>Give the difference one name and write it once. This is a macro.</p>
+<pre>{{ <i>date_key</i>('pickup_at') }}</pre>
+<div class="k"><p>Then compare the <b>results</b>. Mine were equal, down to every ride.</p></div></div>
+
+<div class="p"><h2>It failed once</h2><p>One test failed. I ran it again and it passed. Six more times: it passed.</p>
+<p>It is tempting to forget it. But the database log had one word: <b>deadlock</b>.</p>
+<h3>Deadlock</h3><p>Two people meet in a narrow door. Each waits for the other to go first. Nobody moves.</p>
+<h3>What happened</h3><p>Two workers rebuilt two views at the same moment, and a third view stood on top of both. I made that one a table, so nobody has to wait.</p>
+<div class="k"><p style="font:600 15pt/1.35 Fraunces">A test that fails sometimes is telling the truth sometimes.</p></div></div>
+
+<div class="p n" data-sky="2"><h2>Ten questions to test myself</h2><p class="lead">In my own words, without looking back.</p>
+<h3 style="margin-top:12mm">Do I remember it?</h3><ol class="q1"><li><span>1</span>Why are storage and engine separate in the cloud?</li><li><span>2</span><div>Why is <code>SELECT *</code> expensive?</div></li><li><span>3</span>What does clustering do?</li><li><span>4</span>What is a deadlock?</li></ol></div>
+
+<div class="p n" data-sky="3"><h3>Can I use it?</h3><ol><li><span>5</span>People always filter orders by customer and date. How do I cluster?</li><li><span>6</span>A dashboard reads the big table every minute. What do I change?</li><li><span>7</span>The table has only 500 rows. Is clustering worth it?</li><li><span>8</span>A test fails one time in ten. What do I do first?</li></ol>
+<h3 style="margin-top:7mm">Can I defend it?</h3><ol><li><span>9</span>Why keep Postgres when everything is in the cloud?</li><li><span>10</span>The cloud bill doubled this month. Where do I look?</li></ol></div>
+
+<div class="p n" data-sky="4"><img src="../design/mark-night-transparent.svg" style="width:33mm;margin:62mm 0 6mm -4mm;display:block" alt=""><div><h2>Next: a full year of trips with Spark.</h2><p style="color:var(--muted)" class="last">The code and weekly notes are public:<br><a style="color:var(--feS);text-decoration:none" href="https://github.com/HozaifaMoustafa/nyc-taxi-weather-pipeline/tree/hozaifa/main">github.com/HozaifaMoustafa/<br>nyc-taxi-weather-pipeline</a></p></div></div>
+<script src="../design/pages.js"></script>
+</body></html>

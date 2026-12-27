@@ -1,6 +1,6 @@
 select
     hour_utc,
-    hour_utc at time zone 'America/New_York' as hour_local,
+    {{ new_york_time('hour_utc') }} as hour_local,
     temperature_c,
     precipitation_mm,
     snowfall_cm,
