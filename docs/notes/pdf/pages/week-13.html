@@ -1,0 +1,44 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Into the cloud: study notes, Week 13 | Hozaifa Moustafa</title>
+<link rel="stylesheet" href="../design/style.css"><body>
+<div class="p n" data-sky="1"><img src="../design/mark-night-transparent.svg" style="width:33mm;margin:0 0 7mm -4mm;display:block" alt="Hozaifa Moustafa mark">
+<h1>Into<br>the cloud.</h1><p style="font-size:13.5pt;line-height:1.45;margin:6mm 0 0;color:var(--muted);max-width:86mm">Week 13 of building a data pipeline for New York taxi trips and weather.</p>
+<svg class="path" data-built="13" viewBox="0 0 980 560" style="width:98mm;display:block;margin-top:0"></svg>
+<div class="ft"><span style="color:var(--star);font-weight:600;font-size:10pt">Hozaifa Moustafa</span><span>hozaifamoustafa.vercel.app</span></div></div>
+
+<div class="p"><h2>What the cloud is</h2><p>Someone else’s computers, rented by use.</p>
+<table><tr><th>I get</th><th>I accept</th></tr><tr><td style="font-weight:400;white-space:normal">Storage and power when I need them</td><td>Use can cost money</td></tr><tr><td style="font-weight:400;white-space:normal">Data I can reach from anywhere</td><td>So could others, without a key</td></tr></table>
+<h3>Why Databricks</h3><p>Files, SQL, Spark and dashboards in one place. The Free Edition needs no bank card.</p>
+<h3>Its limits</h3><p>There is a daily limit, and it is not for commercial work.</p>
+<div class="k"><p>My three months arrived with <b>10,742,869</b> trips, exactly as many as in my own database. I always count on both sides.</p></div></div>
+
+<div class="p"><h2>An address for data</h2><p>In Databricks, everything has a place with three parts.</p>
+<svg class="flow" viewBox="0 0 980 640" font-family="Inter" fill="#13162e"><path d="M70 70V530" stroke="#13162e" stroke-width="7" fill="none"/><g id="fs"></g></svg>
+<h3>The same folders everywhere</h3><pre>yellow/<i>year=2026</i>/<i>month=09</i>/</pre><p class="last">This path is the same on my laptop and in the cloud. I chose it in Week 2, so moving needed no new plan.</p></div>
+
+<div class="p"><h2>Keys</h2><h3 style="margin-top:0">Token</h3><p>A password for programs. It never goes into the code, into git or into a chat.</p>
+<h3>Least privilege</h3><p>A key should open only the doors the job needs. A hotel gives me my room key, not the master key.</p>
+<h3>Expiry</h3><p>Mine ends after 90 days. If it leaks, the damage has an end. But on that day the pipeline stops too, so I need a reminder.</p>
+<div class="k"><p>My key opens the whole workspace, because the next weeks need most of it. At a company, the pipeline would get <b>its own account with fewer rights</b>.</p></div></div>
+
+<div class="p"><h2>The leak in the log</h2><p>The upload worked at the first try. Then I read the log.</p>
+<p>The official library had written <b>signed links</b> into it. For a short time, such a link works like a key, without the token.</p>
+<p>Airflow keeps logs. People paste logs into chats to ask for help.</p>
+<h3>What I did</h3><p>I silenced the library and added a test, so it stays silent.</p>
+<div class="k"><p style="font:600 15pt/1.35 Fraunces">Before sharing a log, read it like a thief would.</p></div></div>
+
+<div class="p"><h2>Same ideas, other names</h2><p>Every cloud has these. Only the names change.</p>
+<table style="font-size:10.5pt"><tr><th>Idea</th><th>Google Cloud</th><th>Databricks</th></tr><tr><td>Files</td><td>Bucket</td><td>Volume</td></tr><tr><td>Rights</td><td>IAM roles</td><td>Grants</td></tr><tr><td style="white-space:normal">Account for a program</td><td>Service account</td><td>Service principal</td></tr><tr><td>SQL</td><td>BigQuery</td><td>SQL warehouse</td></tr></table>
+<h3>Money</h3><p class="last">In a paid cloud, set a budget alert on the first day. It warns me, but it doesn’t stop the spending.</p></div>
+
+<div class="p n" data-sky="2"><h2>Ten questions to test myself</h2><p class="lead">In my own words, without looking back.</p>
+<h3 style="margin-top:12mm">Do I remember it?</h3><ol class="q1"><li><span>1</span>What do I gain and what do I accept with the cloud?</li><li><span>2</span>What are a catalog, a schema and a volume?</li><li><span>3</span>What does “least privilege” mean?</li><li><span>4</span>Why should a token expire?</li></ol></div>
+
+<div class="p n" data-sky="3"><h3>Can I use it?</h3><ol><li><span>5</span>An upload says “success”. How do I know the whole file arrived?</li><li><span>6</span>A token was pushed to GitHub by mistake. What do I do first?</li><li><span>7</span>The pipeline fails on day 91. What is my first guess?</li><li><span>8</span>I get a budget alert at night. Has the spending stopped?</li></ol>
+<h3 style="margin-top:7mm">Can I defend it?</h3><ol><li><span>9</span>Why upload the raw files, and not only the clean ones?</li><li><span>10</span>A company uses Google Cloud and I know Databricks. What do I say?</li></ol></div>
+
+<div class="p n" data-sky="4"><img src="../design/mark-night-transparent.svg" style="width:33mm;margin:62mm 0 6mm -4mm;display:block" alt=""><div><h2>Next: turning the files into a data lake.</h2><p style="color:var(--muted)" class="last">The code and weekly notes are public:<br><a style="color:var(--feS);text-decoration:none" href="https://github.com/HozaifaMoustafa/nyc-taxi-weather-pipeline/tree/hozaifa/main">github.com/HozaifaMoustafa/<br>nyc-taxi-weather-pipeline</a></p></div></div>
+<script src="../design/pages.js"></script>
+<script>
+const F=[[70,'Catalog: taxi_weather','The whole project'],[300,'Schema: raw','What the sources sent'],[530,'Volume: files','One folder for each month']];
+document.getElementById('fs').innerHTML=F.map(([y,a,b],i)=>`<circle cx="70" cy="${y}" r="21" fill="${i==2?'#2f62b8':'#13162e'}"/><text x="125" y="${y+4}" font-family="Fraunces" font-weight="600" font-size="50">${a}</text><text x="125" y="${y+55}" font-size="37" fill="#4b4d6b">${b}</text>`).join('');
+</script></body></html>

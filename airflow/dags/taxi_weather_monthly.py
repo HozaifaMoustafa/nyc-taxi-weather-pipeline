@@ -76,6 +76,13 @@ with DAG(
         bash_command=f"{PYTHON} src/extract_weather.py --year {YEAR} --month {MONTH}",
         **PATIENT,
     )
+    # The raw files also go to the cloud. Exit code 99 means Databricks is not configured.
+    upload_raw = BashOperator(
+        task_id="upload_raw",
+        bash_command=f"{PYTHON} src/upload_raw.py --year {YEAR} --month {MONTH}",
+        skip_on_exit_code=99,
+        **PATIENT,
+    )
     # The warehouse pool has one slot, so two of these tasks never run at the same time.
     load = BashOperator(
         task_id="load",
@@ -96,4 +103,6 @@ with DAG(
         retries=1,
     )
 
-    [download_trips, extract_weather] >> load >> check_data >> dbt_build
+    downloads = [download_trips, extract_weather]
+    downloads >> upload_raw
+    downloads >> load >> check_data >> dbt_build

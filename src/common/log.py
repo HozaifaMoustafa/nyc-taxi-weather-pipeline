@@ -11,3 +11,5 @@ def setup_logging():
         format="%(asctime)s | %(levelname)-5s | %(name)s | %(message)s",
         datefmt="%Y-%m-%dT%H:%M:%SZ",
     )
+    # At INFO the Databricks library writes signed upload links, which work like a key.
+    logging.getLogger("databricks").setLevel(logging.ERROR)
