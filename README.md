@@ -40,6 +40,15 @@ cd dbt
 ../.venv/bin/dbt docs generate --profiles-dir . && ../.venv/bin/dbt docs serve --profiles-dir .
 ```
 
+Or let Airflow do all of it, every month (http://localhost:8080):
+```bash
+docker compose --profile airflow up -d --build
+docker compose exec airflow airflow dags unpause taxi_weather_monthly
+# past months: the run of 15 October handles July, and so on
+docker compose exec airflow airflow backfill create --dag-id taxi_weather_monthly \
+  --from-date 2026-10-15 --to-date 2026-12-16 --max-active-runs 3
+```
+
 Run the checks that GitHub runs (Postgres must be up for the database tests):
 ```bash
 uv pip install --python .venv -r requirements-dev.txt
@@ -58,9 +67,10 @@ uv pip install --python .venv -r requirements-dev.txt
 | 7 | Loading: raw and clean layers, safe reruns | done |
 | 8 | Testing and CI | done |
 | 9 | Star schema design ([diagram](docs/star-schema.md)) | done |
-| 10 | dbt: star schema, mart and data tests | in review |
-| 11-20 | see `docs/progress.md` | planned |
+| 10 | dbt: star schema, mart and data tests | done |
+| 11 | Airflow: monthly run, retries, backfill | in review |
+| 12-20 | see `docs/progress.md` | planned |
 
-Study notes per week: [`docs/notes/`](docs/notes/) (PDF: [Weeks 1-7](docs/notes/pdf/weeks-1-7.pdf), [Week 8](docs/notes/pdf/week-08.pdf), [Week 9](docs/notes/pdf/week-09.pdf), [Week 10](docs/notes/pdf/week-10.pdf))
+Study notes per week: [`docs/notes/`](docs/notes/) (PDF: [Weeks 1-7](docs/notes/pdf/weeks-1-7.pdf), [Week 8](docs/notes/pdf/week-08.pdf), [Week 9](docs/notes/pdf/week-09.pdf), [Week 10](docs/notes/pdf/week-10.pdf), [Week 11](docs/notes/pdf/week-11.pdf))
 
 Progress log and design decisions: [`docs/progress.md`](docs/progress.md)

@@ -1,0 +1,65 @@
+"""Checks the DAG without running it. Needs Airflow, so it has its own job in CI."""
+
+from datetime import UTC, datetime, timedelta
+from pathlib import Path
+from types import SimpleNamespace
+
+import pytest
+from airflow.dag_processing.dagbag import DagBag
+
+DAGS = Path(__file__).resolve().parents[1] / "dags"
+
+
+@pytest.fixture(scope="module")
+def dag():
+    bag = DagBag(dag_folder=str(DAGS))
+    assert bag.import_errors == {}
+    return bag.dags["taxi_weather_monthly"]
+
+
+def test_order_of_the_tasks(dag):
+    before = {task.task_id: task.upstream_task_ids for task in dag.tasks}
+    assert before == {
+        "download_trips": set(),
+        "extract_weather": set(),
+        "load": {"download_trips", "extract_weather"},
+        "dbt_build": {"load"},
+    }
+
+
+def test_downloads_can_wait_longer_than_a_day(dag):
+    """The weather API has a daily limit: "Please try again tomorrow"."""
+    for name in ("download_trips", "extract_weather"):
+        task = dag.get_task(name)
+        assert task.retry_exponential_backoff
+        assert sum((task.retry_delay * 2**n for n in range(task.retries)), timedelta()) > timedelta(days=1)
+
+
+def test_every_task_has_retries_and_a_time_limit(dag):
+    assert all(task.retries >= 3 and task.execution_timeout for task in dag.tasks)
+
+
+def test_load_and_dbt_share_the_one_slot_pool(dag):
+    """fact_trips can miss a month if dbt runs while that month is loading."""
+    assert dag.get_task("load").pool == dag.get_task("dbt_build").pool == "warehouse"
+
+
+@pytest.mark.parametrize(
+    ("run_date", "month"),
+    [("2026-12-15", "2026-09"), ("2026-10-15", "2026-07"), ("2027-01-15", "2026-10")],
+)
+def test_a_run_handles_the_month_three_months_earlier(dag, run_date, month):
+    run = SimpleNamespace(logical_date=datetime.fromisoformat(run_date).replace(hour=11, tzinfo=UTC))
+    assert dag.user_defined_macros["data_month"](run, {"month": None}) == month
+
+
+def test_a_chosen_month_wins(dag):
+    run = SimpleNamespace(logical_date=None, run_after=datetime(2026, 12, 26, tzinfo=UTC))
+    assert dag.user_defined_macros["data_month"](run, {"month": "2026-08"}) == "2026-08"
+    assert dag.user_defined_macros["data_month"](run, {"month": None}) == "2026-09"
+
+
+@pytest.mark.parametrize("month", ["2026-13", "2026-9", "2026-09; rm -rf data"])
+def test_a_wrong_month_is_refused(dag, month):
+    with pytest.raises(ValueError):
+        dag.params.get_param("month").resolve(month)

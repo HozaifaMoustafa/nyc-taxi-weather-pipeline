@@ -1,4 +1,4 @@
-# Runs on every push: lint first, then all tests with a real Postgres.
+# Runs on every push: lint and tests with a real Postgres, and a check of the Airflow DAG.
 name: CI
 
 on: push
@@ -37,3 +37,20 @@ jobs:
       - run: uv pip install --python .venv -r requirements-dev.txt
       - run: .venv/bin/ruff check .
       - run: .venv/bin/pytest -v
+
+  # Airflow pins hundreds of packages, so its test gets its own environment.
+  dag:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      AIRFLOW_VERSION: 3.4.1  # keep equal to airflow/Dockerfile
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+      - run: uv venv --python 3.12 .venv
+      - run: >-
+          uv pip install --python .venv "apache-airflow==$AIRFLOW_VERSION" apache-airflow-providers-standard pytest
+          --constraint "https://raw.githubusercontent.com/apache/airflow/constraints-$AIRFLOW_VERSION/constraints-3.12.txt"
+      - run: .venv/bin/airflow db migrate
+      - run: .venv/bin/pytest -v airflow/tests

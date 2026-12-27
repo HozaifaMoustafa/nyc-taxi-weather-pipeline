@@ -180,3 +180,22 @@ Weeks 13-17 move from Google Cloud to **Databricks Free Edition**. Nothing is bu
 - It teaches less about cloud basics (IAM, budgets, buckets). The Week 13 notes will cover them.
 
 **Test first in Week 13:** can the loader and dbt connect to Free Edition from outside? If not, run them inside Databricks. `.env.example` keeps the Google Cloud names until the Databricks ones are known.
+
+## Week 11: Orchestration with Airflow (2026-12-26 to 2026-12-27)
+**Built:** the DAG `taxi_weather_monthly` (Airflow 3.4.1 in Docker): trips and weather are downloaded side by side, then `load.py`, then `dbt build`. It runs at 06:00 on the 15th and handles the month three months earlier. `docker compose --profile airflow up -d --build` starts it.
+
+**Verified:** a backfill of July, August and September is green, 12 of 12 tasks. Two warehouse tasks never ran at the same time. A manual run for a chosen month works too. 11 DAG tests run in their own CI job.
+
+**Problems found and fixed:**
+- The weather API refused July: "Daily API request limit exceeded". Retries after 5, 10 and 20 minutes could not help, so downloads now wait 1, 2, 4, 8 and 16 hours. July succeeded on the second try, a few hours later, after Airflow had also been stopped and started again.
+- With `max_active_runs=1` the waiting month blocked the others. It is now 3, and a pool with one slot protects the warehouse.
+
+**The rain result changed with a third month (9,924,303 trips):**
+| Month | Rainy hours | Trips against dry hours of the same weekday and hour |
+|---|---:|---:|
+| July | 98 | -3.6% |
+| August | 66 | +18.3% |
+| September | 94 | +4.6% |
+| All | 258 | +4.0% (was +10.1% with two months) |
+
+Without the weekends of 4 July and Labor Day: July +1.0%, September -2.9%, all +3.8%. The effect is small and not stable; a few unusual days move it a lot. No conclusion before the full year in Week 16.
