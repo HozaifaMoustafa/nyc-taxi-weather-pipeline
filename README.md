@@ -112,9 +112,10 @@ uv pip install --python .venv -r requirements-dev.txt
 | 14 | Data lake: silver tables, CSV vs Parquet | done |
 | 15 | Cloud warehouse: star schema on Databricks | done |
 | 16 | Spark: a full year, rain and snow | done |
-| 17 | Dashboards: public page and Databricks | in review |
-| 18-20 | see `docs/progress.md` | planned |
+| 17 | Dashboards: public page and Databricks | done |
+| 18 | Side project: [live Wikipedia edits with Kafka](https://github.com/HozaifaMoustafa/live-wiki-edits) | in review |
+| 19-20 | see `docs/progress.md` | planned |
 
-Study notes per week: [`docs/notes/`](docs/notes/) (PDF: [Weeks 1-7](docs/notes/pdf/weeks-1-7.pdf), [Week 8](docs/notes/pdf/week-08.pdf), [Week 9](docs/notes/pdf/week-09.pdf), [Week 10](docs/notes/pdf/week-10.pdf), [Week 11](docs/notes/pdf/week-11.pdf), [Week 12](docs/notes/pdf/week-12.pdf), [Week 13](docs/notes/pdf/week-13.pdf), [Week 14](docs/notes/pdf/week-14.pdf), [Week 15](docs/notes/pdf/week-15.pdf), [Week 16](docs/notes/pdf/week-16.pdf), [Week 17](docs/notes/pdf/week-17.pdf))
+Study notes per week: [`docs/notes/`](docs/notes/) (PDF: [Weeks 1-7](docs/notes/pdf/weeks-1-7.pdf), [Week 8](docs/notes/pdf/week-08.pdf), [Week 9](docs/notes/pdf/week-09.pdf), [Week 10](docs/notes/pdf/week-10.pdf), [Week 11](docs/notes/pdf/week-11.pdf), [Week 12](docs/notes/pdf/week-12.pdf), [Week 13](docs/notes/pdf/week-13.pdf), [Week 14](docs/notes/pdf/week-14.pdf), [Week 15](docs/notes/pdf/week-15.pdf), [Week 16](docs/notes/pdf/week-16.pdf), [Week 17](docs/notes/pdf/week-17.pdf), [Week 18](docs/notes/pdf/week-18.pdf))
 
 Progress log and design decisions: [`docs/progress.md`](docs/progress.md)

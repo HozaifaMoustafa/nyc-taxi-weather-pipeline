@@ -292,3 +292,13 @@ Compared with dry hours (under 0.1 mm) of the same month, weekday and hour; the 
 - The page contains only totals per day, hour and zone, so it needs no key and no server. To update it: run the export and commit `index.html`. A test fails if the template was changed without building the page again.
 - The Databricks dashboard uses the rights of the person who looks at it. Publishing gives nobody new access.
 - The page is served by GitHub Pages from the folder `docs/` of `hozaifa/main`. This has to be switched on once in the repository settings.
+
+## Week 18: Streaming with Kafka (2026-12-27)
+**Built:** a side project in its own repository, [`live-wiki-edits`](https://github.com/HozaifaMoustafa/live-wiki-edits): the live feed of Wikipedia edits, a Python producer, Kafka 4 with a topic of three partitions, consumers in a group, Postgres and SQL views.
+
+**Verified:** in a live run of 90 seconds, 1,860 edits were sent and 1,860 rows stored, although one of two consumers was killed. Kafka gave its partition to the other one after 10 seconds. The median delay from edit to table was 0.9 seconds. Automatic tests kill a consumer during 40,000 edits, and crash one between the database commit and the Kafka commit; the counts are exact both times.
+
+**Decisions:**
+- Write to Postgres first, commit the Kafka offset second, and ignore known event ids: at least once from Kafka, once in the table.
+- User names, page titles and comments are dropped in the producer and never stored.
+- The taxi pipeline stays batch: its files come once a month.

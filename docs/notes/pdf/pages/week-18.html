@@ -1,0 +1,46 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Break it on purpose: study notes, Week 18 | Hozaifa Moustafa</title>
+<link rel="stylesheet" href="../design/style.css"><body>
+<div class="p n" data-sky="1"><img src="../design/mark-night-transparent.svg" style="width:33mm;margin:0 0 7mm -4mm;display:block" alt="Hozaifa Moustafa mark">
+<h1>Break it<br>on purpose.</h1><p style="font-size:13.5pt;line-height:1.45;margin:6mm 0 0;color:var(--muted);max-width:86mm">Week 18: a side project with live edits from Wikipedia, and Kafka in the middle.</p>
+<svg class="path" data-built="18" viewBox="0 0 980 560" style="width:98mm;display:block;margin-top:0"></svg>
+<div class="ft"><span style="color:var(--star);font-weight:600;font-size:10pt">Hozaifa Moustafa</span><span>hozaifamoustafa.vercel.app</span></div></div>
+
+<div class="p"><h2>Post or phone call</h2><h3 style="margin-top:0">Batch is the post</h3><p>Letters are collected and delivered together. My taxi pipeline works like this, once a month.</p>
+<h3>Streaming is a phone call</h3><p>Every word arrives as it is said. My new project hears every edit on Wikipedia, about 20 each second.</p>
+<div class="big"><div><strong>1 month</strong>until a taxi file is collected</div><div><strong>0.9 s</strong>until half of the edits are stored</div></div>
+<div class="k"><p>Faster is not always better. Taxi files come once a month, so Kafka would make that pipeline <b>harder, not faster</b>.</p></div></div>
+
+<div class="p"><h2>Kafka in five words</h2><svg class="flow" viewBox="0 0 980 560" font-family="Inter"><g id="k"></g></svg>
+<table><tr><td>Topic</td><td>A log with a name. Reading removes nothing.</td></tr><tr><td>Partition</td><td>A part of the log, so readers can share the work</td></tr><tr><td>Key</td><td>Decides the partition. Same key, same order.</td></tr><tr><td>Offset</td><td>The bookmark of a reader</td></tr><tr><td>Group</td><td>Readers who share the partitions</td></tr></table></div>
+
+<div class="p"><h2>Save first, then the bookmark</h2><p>A reader does two things: save the data and move its bookmark. What if it crashes between them?</p>
+<table><tr><th>Order</th><th>After the crash</th></tr><tr><td style="white-space:normal">Bookmark, then save</td><td>Edits are lost</td></tr><tr><td style="white-space:normal">Save, then bookmark</td><td>Edits come twice</td></tr></table>
+<h3>I choose “twice”</h3><p>I can’t bring back what is lost. But I can recognise a copy: every edit has an id, and my database ignores an id it already knows.</p>
+<pre><i>ON CONFLICT</i> (event_id) <i>DO NOTHING</i></pre>
+<div class="k"><p>It’s the lift button from Week 7 again. Pressing it <b>twice</b> changes nothing.</p></div></div>
+
+<div class="p"><h2>I pulled the plug</h2><p>Two readers shared the work. I killed one of them without a warning.</p>
+<table style="font-size:10.5pt"><tr><td>22:05:54</td><td>Reader 2 joins and takes one of three parts</td></tr><tr><td>22:06:18</td><td><b>I kill reader 2</b></td></tr><tr><td>22:06:28</td><td>Ten seconds of silence. Reader 1 takes over.</td></tr><tr><td>22:06:44</td><td>A new reader joins and gets the part back</td></tr></table>
+<div class="big"><div><strong>1,860</strong>edits sent</div><div><strong>1,860</strong>rows stored</div></div>
+<div class="k"><p style="font:600 15pt/1.35 Fraunces">“It should survive a crash” is a hope. Crash it, and it’s a fact.</p></div></div>
+
+<div class="p"><h2>Throw away early</h2><p>Every edit in the feed comes with a user name, a page title and a comment.</p><p>It’s all public. But my questions are: how many edits, on which wiki, by people or by bots? I don’t need any names for that.</p>
+<h3>So I drop them at the door</h3><p>They never reach Kafka and never reach the database. A test checks it.</p>
+<h3>Why so early?</h3><p>Kafka keeps messages. Databases have backups. Once a name is inside, it is in many places.</p>
+<div class="k"><p>Data I never stored can’t leak, and nobody can ask me to delete it. The <b>cheapest protection</b> is not to collect.</p></div></div>
+
+<div class="p n" data-sky="2"><h2>Ten questions to test myself</h2><p class="lead">In my own words, without looking back.</p>
+<h3 style="margin-top:12mm">Do I remember it?</h3><ol class="q1"><li><span>1</span>What is the difference between batch and streaming?</li><li><span>2</span>What does the key of a message decide?</li><li><span>3</span>What is an offset?</li><li><span>4</span>What happens when a reader leaves the group?</li></ol></div>
+
+<div class="p n" data-sky="3"><h3>Can I use it?</h3><ol><li><span>5</span>Three partitions and five readers. What do two of them do?</li><li><span>6</span>A reader falls further and further behind. What can I do?</li><li><span>7</span>Sales arrive once a night. Kafka or not?</li><li><span>8</span>All messages have the same key. What goes wrong?</li></ol>
+<h3 style="margin-top:7mm">Can I defend it?</h3><ol><li><span>9</span>Why is “comes twice” a better problem than “gets lost”?</li><li><span>10</span>A colleague says: “Let’s store everything, maybe we need it later.” What do I say?</li></ol></div>
+
+<div class="p n" data-sky="4"><img src="../design/mark-night-transparent.svg" style="width:33mm;margin:62mm 0 6mm -4mm;display:block" alt=""><div><h2>Next: from a fresh start to a finished project.</h2><p style="color:var(--muted)" class="last">This side project has its own home:<br><a style="color:var(--feS);text-decoration:none" href="https://github.com/HozaifaMoustafa/live-wiki-edits">github.com/HozaifaMoustafa/<br>live-wiki-edits</a></p></div></div>
+<script src="../design/pages.js"></script>
+<script>{
+const R=(x,y,w,h,t,c,f)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="12" fill="${c}"/><text x="${x+w/2}" y="${y+h/2+13}" text-anchor="middle" font-size="36" font-weight="600" fill="${f||'#f4efe2'}">${t}</text>`;
+const L=(a,b,c,d)=>`<path d="M${a} ${b}L${c} ${d}" stroke="#13162e" stroke-width="5"/>`;
+document.getElementById('k').innerHTML=[0,1,2].map(i=>L(205,270,360,120+i*150)).join('')+L(640,120,765,190)+L(640,270,765,190)+L(640,420,765,370)
++R(0,215,205,110,'Producer','#13162e')+[0,1,2].map(i=>R(340,65+i*150,300,110,'Part '+i,'#2f62b8')).join('')+R(765,135,215,110,'Reader 1','#13162e')+R(765,315,215,110,'Reader 2','#13162e')
++`<text x="490" y="535" text-anchor="middle" font-size="36" fill="#4b4d6b">topic: wiki-edits</text>`;
+}</script></body></html>
