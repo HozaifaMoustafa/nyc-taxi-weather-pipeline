@@ -223,3 +223,16 @@ Without the weekends of 4 July and Labor Day: July +1.0%, September -2.9%, all +
 - The upload runs beside the local load, so a problem in the cloud does not stop the local star schema. Without `DATABRICKS_HOST` the step is skipped (exit code 99).
 - The token opens the whole workspace and should be replaced before it expires. A company would use a service principal with fewer rights.
 - Only the catalog `taxi_weather` belongs to this project; other catalogs in the workspace are not touched.
+
+## Week 14: Data lake and file formats (2026-12-27)
+**Built:** the silver layer in Databricks: `silver.trips`, `silver.weather_hourly` and `silver.zones` as Delta tables, built from the raw files by `src/build_silver.py --year --month` with the same rules as Postgres. New Airflow step `build_silver`, after `upload_raw`. `src/compare_formats.py` compares CSV and Parquet.
+
+**Verified:** July, August and September have 9,924,303 trips and 2,208 weather hours. The number of trips and the sums of fare, tip, total, distance, UTC hour and the filled passenger counts equal `clean.trips` in Postgres exactly, month by month. Building a month takes about 12 seconds, and a rerun changes nothing. The Airflow run for September is green.
+
+**CSV against Parquet (September):** CSV 441 MB and 279 ms to read one column; Parquet 81 MB and 13 ms. Zipped CSV is small (75 MB) but slow (1,059 ms).
+
+**Decisions / findings:**
+- Delta tables, not plain Parquet folders: `REPLACE WHERE` swaps a month in one step. The raw files stay in `year=/month=` folders. Iceberg tables work in Free Edition too, but we do not need them.
+- `silver.trips` uses `CLUSTER BY (pickup_at)` instead of partitions; monthly partitions would be small.
+- **The hour that happens twice:** for 1 am on 1 November Postgres gives 06:00 UTC and Databricks 05:00. The SQL takes the second hour in both, so the weather join is the same.
+- The cleaning rules now exist twice, in `sql/clean_trips.sql` and `sql/databricks_silver.sql`. Change both together until the project uses only one system.

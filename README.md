@@ -14,6 +14,14 @@ A data-engineering capstone built week by week over a 23-week roadmap.
 ## Target architecture (Week 19)
 TLC Parquet + zone CSV + Open-Meteo → Python extract (Docker) → Databricks storage (partitioned Parquet) → Databricks SQL raw → dbt staging → dbt marts (star schema) → dbt tests → Databricks dashboard. PySpark on Databricks backfills 12 months; Airflow runs it monthly; GitHub Actions runs ruff + pytest.
 
+
+## The data lake (Databricks)
+| Layer | Where | What it holds |
+|---|---|---|
+| Bronze | `/Volumes/taxi_weather/raw/files/` | Source files, unchanged: `yellow/year=YYYY/month=MM/`, `weather/year=YYYY/month=MM/`, `zones/` |
+| Silver | `taxi_weather.silver`: `trips`, `weather_hourly`, `zones` | Delta tables with checked types, impossible rows and double rides removed |
+| Gold | from Week 15 | The star schema and the dashboard table, built by dbt |
+
 ## Quickstart
 ```bash
 scripts/download.sh            # latest published month (default 2026-09)
@@ -54,6 +62,7 @@ Copy the raw files to Databricks (fill in `DATABRICKS_HOST` and `DATABRICKS_TOKE
 ```bash
 .venv/bin/python src/setup_databricks.py                    # once
 .venv/bin/python src/upload_raw.py --year 2026 --month 9
+.venv/bin/python src/build_silver.py --year 2026 --month 9  # raw files -> clean tables
 ```
 
 Run the checks that GitHub runs (Postgres must be up for the database tests):
@@ -77,9 +86,10 @@ uv pip install --python .venv -r requirements-dev.txt
 | 10 | dbt: star schema, mart and data tests | done |
 | 11 | Airflow: monthly run, retries, backfill | done |
 | 12 | Data quality: checks, gate, GitHub alert | done |
-| 13 | Cloud: raw files in Databricks | in review |
-| 14-20 | see `docs/progress.md` | planned |
+| 13 | Cloud: raw files in Databricks | done |
+| 14 | Data lake: silver tables, CSV vs Parquet | in review |
+| 15-20 | see `docs/progress.md` | planned |
 
-Study notes per week: [`docs/notes/`](docs/notes/) (PDF: [Weeks 1-7](docs/notes/pdf/weeks-1-7.pdf), [Week 8](docs/notes/pdf/week-08.pdf), [Week 9](docs/notes/pdf/week-09.pdf), [Week 10](docs/notes/pdf/week-10.pdf), [Week 11](docs/notes/pdf/week-11.pdf), [Week 12](docs/notes/pdf/week-12.pdf), [Week 13](docs/notes/pdf/week-13.pdf))
+Study notes per week: [`docs/notes/`](docs/notes/) (PDF: [Weeks 1-7](docs/notes/pdf/weeks-1-7.pdf), [Week 8](docs/notes/pdf/week-08.pdf), [Week 9](docs/notes/pdf/week-09.pdf), [Week 10](docs/notes/pdf/week-10.pdf), [Week 11](docs/notes/pdf/week-11.pdf), [Week 12](docs/notes/pdf/week-12.pdf), [Week 13](docs/notes/pdf/week-13.pdf), [Week 14](docs/notes/pdf/week-14.pdf))
 
 Progress log and design decisions: [`docs/progress.md`](docs/progress.md)

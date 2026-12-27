@@ -83,6 +83,12 @@ with DAG(
         skip_on_exit_code=99,
         **PATIENT,
     )
+    # The silver tables in the cloud. Skipped together with the upload.
+    build_silver = BashOperator(
+        task_id="build_silver",
+        bash_command=f"{PYTHON} src/build_silver.py --year {YEAR} --month {MONTH}",
+        **PATIENT,
+    )
     # The warehouse pool has one slot, so two of these tasks never run at the same time.
     load = BashOperator(
         task_id="load",
@@ -104,5 +110,5 @@ with DAG(
     )
 
     downloads = [download_trips, extract_weather]
-    downloads >> upload_raw
+    downloads >> upload_raw >> build_silver
     downloads >> load >> check_data >> dbt_build
