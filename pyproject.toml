@@ -3,6 +3,7 @@
 [tool.ruff]
 line-length = 110
 target-version = "py312"
+src = ["src", "tests", "airflow/dags"]
 
 [tool.ruff.lint]
 # The drawing script is mostly long SVG lines.
@@ -10,5 +11,5 @@ per-file-ignores = { "docs/draw_star_schema.py" = ["E501"] }
 select = ["E", "F", "I", "B", "UP"]  # style, real errors, import order, likely bugs, old syntax
 
 [tool.pytest.ini_options]
-pythonpath = ["src"]  # so tests can import the scripts
+pythonpath = ["src", "airflow/dags"]  # so tests can import the scripts
 testpaths = ["tests"]

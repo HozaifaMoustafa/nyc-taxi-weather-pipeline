@@ -199,3 +199,15 @@ Weeks 13-17 move from Google Cloud to **Databricks Free Edition**. Nothing is bu
 | All | 258 | +4.0% (was +10.1% with two months) |
 
 Without the weekends of 4 July and Labor Day: July +1.0%, September -2.9%, all +3.8%. The effect is small and not stable; a few unusual days move it a lot. No conclusion before the full year in Week 16.
+
+## Week 12: Data quality (2026-12-27)
+**Built:** 15 checks on the staging models, a `check_data` step in the DAG between `load` and `dbt_build`, and `airflow/dags/alerts.py`, which opens a GitHub issue when a task fails for good. With the 16 checks on the marts, dbt now runs 31.
+
+**Verified:** all checks pass on July, August and September (9.9 million trips, about 18 seconds). In Airflow, with a separate database and a fake GitHub: a good month passed; the same month with one trip from zone 999 stopped at `check_data`, `dbt_build` did not run and the star schema kept its 30 good trips; two failures opened one issue; the repaired file passed. Automatic tests damage the data in 11 ways, and each time exactly the right check fails. No real GitHub issue has been opened yet: that needs a token.
+
+**Decisions / findings:**
+- **A plain `dbt build` does not protect the star schema.** The failed zone check did not stop `fact_trips`, because dbt only holds back tables that read everything the check reads. The gate is a separate step.
+- `check_data` has no retries: waiting does not repair data.
+- Limits come from the real data: rejected trips are 6.8 to 8.2% a month (limit 15%), impossible speeds or durations about 0.02% (limit 0.1%).
+- Issues are public like the repository, so they contain only the step, the month, the names of failed checks and the run.
+- Without `GITHUB_ALERT_REPO` and `GITHUB_ALERT_TOKEN` in `.env`, failures are only in the Airflow log.

@@ -1,0 +1,55 @@
+# The gate. Run these checks first, on their own, and build the marts only if all pass:
+#   dbt build --select path:seeds path:models/staging && dbt build --select path:models/marts
+# Then the dashboard keeps the last good data. The Airflow DAG does the same.
+models:
+  - name: stg_trips
+    data_tests:
+      - always_true:
+          name: passenger_count_missing_only_for_flex_fare
+          arguments: {rule: "passenger_count is not null or payment_type_key = 0"}
+      - share_at_most:
+          name: few_impossible_speeds_or_durations
+          arguments:
+            condition: >
+              dropoff_at - pickup_at > interval '24 hours'
+              or trip_distance > 100 * extract(epoch from dropoff_at - pickup_at) / 3600
+            max_pct: 0.1  # normal is about 0.02
+    columns:
+      - name: pickup_zone_key
+        data_tests:
+          - not_null: {name: pickup_zone_is_filled}
+          - relationships: {name: pickup_zone_exists, arguments: {to: ref('stg_zones'), field: zone_key}}
+      - name: dropoff_zone_key
+        data_tests:
+          - relationships: {name: dropoff_zone_exists, arguments: {to: ref('stg_zones'), field: zone_key}}
+      - name: payment_type_key
+        data_tests:
+          - relationships: {name: payment_type_exists, arguments: {to: ref('payment_types'), field: payment_type_key}}
+      - name: fare_amount
+        data_tests:
+          - between: {name: fare_is_possible, arguments: {min_value: 0, max_value: 10000}}
+      - name: tip_amount
+        data_tests:
+          - between: {name: tip_is_possible, arguments: {min_value: 0, max_value: 10000}}
+      - name: trip_distance
+        data_tests:
+          - between: {name: distance_is_possible, arguments: {min_value: 0, max_value: 100}}
+
+  - name: stg_weather_hourly
+    columns:
+      - name: hour_utc
+        data_tests:
+          - unique: {name: one_weather_row_per_hour}
+      - name: temperature_c
+        data_tests:
+          - between: {name: temperature_is_possible, arguments: {min_value: -30, max_value: 45}}
+      - name: precipitation_mm
+        data_tests:
+          - between: {name: rain_is_possible, arguments: {min_value: 0, max_value: 150}}
+
+  - name: stg_load_summary
+    description: One row per loaded month, to check that everything arrived.
+    data_tests:
+      - always_true: {name: every_weather_hour_arrived, arguments: {rule: "weather_hours = hours_in_month"}}
+      - always_true: {name: every_day_has_trips, arguments: {rule: "days_with_trips = days_in_month"}}
+      - always_true: {name: not_too_many_rejected_trips, arguments: {rule: "rejected_pct <= 15"}}  # normal is 7 to 8

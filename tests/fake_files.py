@@ -49,12 +49,23 @@ def write_trips(folder, trips, year=2026, month=11):
 
 
 def write_weather(folder, year=2026, month=11):
-    """Whole UTC days, like the real API. Each hour's temperature is different."""
+    """Whole UTC days, like the real API. The temperature changes every hour."""
     start, end = (t.replace(hour=0) for t in month_range_utc(year, month))
     hours = [start + timedelta(hours=h) for h in range(int((end - start).total_seconds() // 3600) + 24)]
     hourly = {"time": [h.strftime("%Y-%m-%dT%H:%M") for h in hours]}
     hourly |= {name: [0] * len(hours) for name in VARIABLES}
-    hourly["temperature_2m"] = [i / 10 for i in range(len(hours))]
+    hourly["temperature_2m"] = [i % 300 / 10 for i in range(len(hours))]  # 0.0 to 29.9
     path = folder / f"data/raw/weather/year={year}/month={month:02d}/weather_{year}-{month:02d}.json"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps({"hourly": hourly}))
+
+
+def full_month(year=2026, month=11):
+    """One good trip for every day: the smallest month that passes all checks."""
+    first = datetime(year, month, 1, 9, 15)
+    days = ((first + timedelta(days=31)).replace(day=1) - first.replace(day=1)).days
+    pickups = [first + timedelta(days=day) for day in range(days)]
+    return [
+        {"tpep_pickup_datetime": pickup, "tpep_dropoff_datetime": pickup + timedelta(minutes=20)}
+        for pickup in pickups
+    ]
