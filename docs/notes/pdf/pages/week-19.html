@@ -1,0 +1,38 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>The front door: study notes, Week 19 | Hozaifa Moustafa</title>
+<link rel="stylesheet" href="../design/style.css"><body>
+<div class="p n" data-sky="1"><img src="../design/mark-night-transparent.svg" style="width:33mm;margin:0 0 7mm -4mm;display:block" alt="Hozaifa Moustafa mark">
+<h1>The front<br>door.</h1><p style="font-size:13.5pt;line-height:1.45;margin:6mm 0 0;color:var(--muted);max-width:86mm">Week 19 of building a data pipeline for New York taxi trips and weather.</p>
+<svg class="path" data-built="19" viewBox="0 0 980 560" style="width:98mm;display:block;margin-top:0"></svg>
+<div class="ft"><span style="color:var(--star);font-weight:600;font-size:10pt">Hozaifa Moustafa</span><span>hozaifamoustafa.vercel.app</span></div></div>
+
+<div class="p"><h2>Be a stranger</h2><p>“It works on my computer” is true, and it helps nobody.</p>
+<h3>The honest test</h3><p>A new copy, an empty folder, an empty database. Then I follow my own instructions, word by word, and add nothing from my head.</p>
+<div class="big"><div><strong>2:20</strong>minutes from nothing to a star schema</div><div><strong>1</strong>trap I had never noticed</div></div>
+<h3>The trap</h3><p>On Linux, Airflow wasn’t allowed to write into my data folder. I had explained it in a comment, in a file nobody reads.</p>
+<div class="k"><p>If the instruction isn’t <b>where people need it</b>, it doesn’t exist.</p></div></div>
+
+<div class="p"><h2>Thirty seconds</h2><p>That is how long most people look at a project. So the README is a front door, not a store room.</p>
+<table><tr><td>First</td><td>The answer, in one sentence</td></tr><tr><td>Then</td><td>A picture and a link to try</td></tr><tr><td>Then</td><td>How it works, on one image</td></tr><tr><td>Then</td><td>Commands I can copy</td></tr><tr><td>Last</td><td>Decisions, costs and limits</td></tr></table>
+<h3>What I moved away</h3><p>My old README was a long list of commands. All of it is still there, on a page of its own.</p>
+<h3>Say the limits</h3><p class="last">Only yellow taxis. Only one weather point. A reader who sees that I know the limits believes the rest.</p></div>
+
+<div class="p"><h2>One picture</h2><p>A good architecture picture answers three questions: where does the data come from, what happens to it, and who uses it?</p>
+<svg class="flow" viewBox="0 0 980 900" font-family="Inter" fill="#13162e"><path d="M70 70V780" stroke="#13162e" stroke-width="7" fill="none"/><g id="fs"></g></svg>
+<p class="last" style="margin-top:0">Few boxes, short words, and arrows in the direction the data flows. I checked every arrow against the code, and one was wrong.</p></div>
+
+<div class="p"><h2>Tell it in three minutes</h2><table><tr><td>0:00</td><td>The question and the answer</td></tr><tr><td>0:40</td><td>One day that everybody understands: the snow</td></tr><tr><td>1:05</td><td>How it works, with the picture</td></tr><tr><td>1:40</td><td>One thing that went wrong, and what I changed</td></tr><tr><td>2:15</td><td>My favourite discovery</td></tr><tr><td>2:40</td><td>What I learned</td></tr></table>
+<h3>Show a mistake</h3><p>Everybody shows what works. A mistake I found and fixed shows how I think.</p>
+<div class="k"><p style="font:600 15pt/1.35 Fraunces">People forget the tools. They remember the story.</p></div></div>
+
+<div class="p n" data-sky="2"><h2>Ten questions to test myself</h2><p class="lead">In my own words, without looking back.</p>
+<h3 style="margin-top:12mm">Do I remember it?</h3><ol class="q1"><li><span>1</span>What does “reproducible” mean?</li><li><span>2</span>Why test with a fresh copy?</li><li><span>3</span>What comes first in a README?</li><li><span>4</span>Which three questions does an architecture picture answer?</li></ol></div>
+
+<div class="p n" data-sky="3"><h3>Can I use it?</h3><ol><li><span>5</span>Explain my project to a friend who isn’t technical, in two sentences.</li><li><span>6</span>A stranger’s first command fails. What do I change: the person, the README or the code?</li><li><span>7</span>My picture has 25 boxes. What do I do?</li><li><span>8</span>What would I leave out of a one-minute demo?</li></ol>
+<h3 style="margin-top:7mm">Can I defend it?</h3><ol><li><span>9</span>“Why did you use so many tools for one question?”</li><li><span>10</span>“What would you do differently if you started again?”</li></ol></div>
+
+<div class="p n" data-sky="4"><img src="../design/mark-night-transparent.svg" style="width:33mm;margin:62mm 0 6mm -4mm;display:block" alt=""><div><h2>Next: the same tools for a real business.</h2><p style="color:var(--muted)" class="last">The finished project:<br><a style="color:var(--feS);text-decoration:none" href="https://github.com/HozaifaMoustafa/nyc-taxi-weather-pipeline/tree/hozaifa/main">github.com/HozaifaMoustafa/<br>nyc-taxi-weather-pipeline</a></p></div></div>
+<script src="../design/pages.js"></script>
+<script>{
+const F=[[70,'Sources','Trips, weather, zones'],[247,'Clean','One row per ride'],[425,'Check','Stop here if something is wrong'],[602,'Star schema','On my computer and in the cloud'],[780,'Answer','A dashboard, with its doubt']];
+document.getElementById('fs').innerHTML=F.map(([y,a,b],i)=>`<circle cx="70" cy="${y}" r="${i==2?27:21}" fill="${i==2?'#2f62b8':'#13162e'}"/><text x="125" y="${y+4}" font-family="Fraunces" font-weight="600" font-size="50">${a}</text><text x="125" y="${y+55}" font-size="37" fill="#4b4d6b">${b}</text>`).join('');
+}</script></body></html>
