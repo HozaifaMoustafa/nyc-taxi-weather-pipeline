@@ -302,3 +302,10 @@ Compared with dry hours (under 0.1 mm) of the same month, weekday and hour; the 
 - Write to Postgres first, commit the Kafka offset second, and ignore known event ids: at least once from Kafka, once in the table.
 - User names, page titles and comments are dropped in the producer and never stored.
 - The taxi pipeline stays batch: its files come once a month.
+
+## Week 19: Finishing the capstone (2026-12-28)
+**Built:** a new README (answer, dashboard, architecture, quick start, findings, decisions, costs, limits), `docs/running.md` with every command, `docs/architecture.svg`, an index of the study notes and a script for a 3-minute demo video. The video itself has to be recorded.
+
+**Verified with a fresh clone and an empty database:** the quick start works without changes and takes 2 minutes 20 seconds to a star schema with 3,558,079 rides. All 52 tests pass there. Airflow runs September without a Databricks account and skips the cloud steps.
+
+**Found and fixed:** on Linux, Airflow could not write to `data/`, because `AIRFLOW_UID` was explained only in a comment of `.env.example`. The step is now part of the instructions.
